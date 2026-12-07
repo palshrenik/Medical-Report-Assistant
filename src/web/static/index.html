@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>MediReport AI — Medical Report Assistant</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "secondary-fixed-dim": "#d2bbff",
+            "on-primary-container": "#eeefff",
+            "on-secondary-fixed": "#25005a",
+            "tertiary": "#943700",
+            "on-secondary-container": "#fffbff",
+            "surface-bright": "#f8f9ff",
+            "on-primary": "#ffffff",
+            "inverse-surface": "#213145",
+            "surface-tint": "#0053db",
+            "on-secondary": "#ffffff",
+            "primary-fixed": "#dbe1ff",
+            "primary": "#004ac6",
+            "secondary-fixed": "#eaddff",
+            "inverse-on-surface": "#eaf1ff",
+            "secondary-container": "#8a4cfc",
+            "on-tertiary-fixed": "#360f00",
+            "primary-container": "#2563eb",
+            "primary-fixed-dim": "#b4c5ff",
+            "surface-dim": "#cbdbf5",
+            "on-background": "#0b1c30",
+            "on-secondary-fixed-variant": "#5a00c6",
+            "on-surface-variant": "#434655",
+            "tertiary-fixed-dim": "#ffb596",
+            "inverse-primary": "#b4c5ff",
+            "outline-variant": "#c3c6d7",
+            "outline": "#737686",
+            "on-tertiary": "#ffffff",
+            "tertiary-container": "#bc4800",
+            "surface-container-highest": "#d3e4fe",
+            "surface-container-low": "#eff4ff",
+            "secondary": "#712ae2",
+            "on-primary-fixed-variant": "#003ea8",
+            "error": "#ba1a1a",
+            "surface-variant": "#d3e4fe",
+            "surface-container-lowest": "#ffffff",
+            "on-error-container": "#93000a",
+            "surface": "#f8f9ff",
+            "on-tertiary-container": "#ffede6",
+            "on-primary-fixed": "#00174b",
+            "tertiary-fixed": "#ffdbcd",
+            "surface-container": "#e5eeff",
+            "background": "#f8f9ff",
+            "on-error": "#ffffff",
+            "on-surface": "#0b1c30",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed-variant": "#7d2d00",
+            "surface-container-high": "#dce9ff"
+          },
+          borderRadius: {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "space-sm": "0.5rem",
+            "gutter": "1.25rem",
+            "space-md": "1rem",
+            "margin": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2.5rem"
+          },
+          fontFamily: {
+            "body-md": ["Inter", "sans-serif"],
+            "body-sm": ["Inter", "sans-serif"],
+            "label-lg": ["Inter", "sans-serif"],
+            "label-md": ["Inter", "sans-serif"],
+            "title-md": ["Inter", "sans-serif"],
+            "headline-lg": ["Inter", "sans-serif"],
+            "headline-lg-mobile": ["Inter", "sans-serif"],
+            "label-sm": ["Inter", "sans-serif"],
+            "headline-md": ["Inter", "sans-serif"],
+            "headline-sm": ["Inter", "sans-serif"],
+            "title-lg": ["Inter", "sans-serif"],
+            "body-lg": ["Inter", "sans-serif"]
+          },
+          fontSize: {
+            "body-md": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500" }],
+            "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "26px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "26px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    .ambient-shadow {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+    .composer-shadow {
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+    .chat-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chat-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background-color: #c3c6d7;
+      border-radius: 9999px;
+    }
+    .source-card-highlight {
+      border-color: #2563eb !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16) !important;
+    }
+    .view-panel {
+      display: none;
+    }
+    .view-panel.active {
+      display: flex;
+    }
+    html.dark body {
+      background-color: #0f172a;
+      color: #eaf1ff;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest dark:bg-slate-950 text-on-surface dark:text-inverse-on-surface antialiased overflow-hidden h-screen flex">
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-backdrop" class="fixed inset-0 z-30 bg-slate-950/40 backdrop-blur-xs hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+  <!-- Left Sidebar (SideNavBar) -->
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 h-screen w-64 shrink-0 border-r border-outline-variant dark:border-slate-700 bg-surface-container-low dark:bg-inverse-surface flex flex-col justify-between px-space-md py-space-lg transition-transform duration-200 -translate-x-full lg:translate-x-0">
+    <!-- Top Section: Brand & Actions -->
+    <div class="flex-1 flex flex-col gap-space-lg min-h-0 overflow-hidden pb-space-sm">
+      <!-- Brand Logo -->
+      <div class="flex items-center justify-between gap-2 px-space-xs shrink-0">
+        <div class="flex items-center gap-space-sm min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">medical_services</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-title-lg text-title-lg text-on-surface dark:text-inverse-on-surface tracking-tight leading-none truncate">MediReport AI</span>
+            <span class="font-label-sm text-label-sm text-on-surface-variant dark:text-slate-300 mt-0.5 truncate">Medical Report Assistant</span>
+          </div>
+        </div>
+        <button type="button" class="lg:hidden p-1 rounded-lg text-on-surface-variant hover:bg-surface-container dark:text-slate-300" onclick="toggleSidebar(false)" aria-label="Close sidebar">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <!-- Primary Actions: New Chat & Upload Report -->
+      <div class="flex flex-col gap-space-sm shrink-0">
+        <button class="w-full flex items-center justify-center gap-space-sm bg-primary-container text-on-primary font-label-lg text-label-lg py-2.5 px-4 rounded-lg hover:bg-primary transition-colors duration-150" id="new-chat-btn" type="button">
+          <span class="material-symbols-outlined text-[18px]">add</span>
+          <span>New Chat</span>
+        </button>
+        <button class="w-full flex items-center justify-center gap-space-sm bg-surface-container-lowest dark:bg-slate-800 text-on-surface dark:text-inverse-on-surface border border-outline-variant dark:border-slate-600 font-label-lg text-label-lg py-2 px-4 rounded-lg hover:bg-surface-container dark:hover:bg-slate-700 transition-colors duration-150" id="sidebar-upload-btn" type="button">
+          <span class="material-symbols-outlined text-[18px] text-primary dark:text-inverse-primary">upload_file</span>
+          <span>Upload Report</span>
+        </button>
+      </div>
+
+      <!-- Recent Chats Section -->
+      <div class="flex flex-col gap-space-xs shrink-0">
+        <div class="px-2 py-1 flex items-center justify-between">
+          <span class="font-label-md text-label-md text-on-surface-variant dark:text-slate-300">Recent Chats</span>
+          <button id="clear-chats-btn" type="button" onclick="clearAllChats()" class="hidden text-label-sm text-on-surface-variant dark:text-slate-400 hover:text-error transition-colors">Clear</button>
+        </div>
+        <nav aria-label="Recent Chats" class="flex flex-col gap-1" id="recent-chats-list"></nav>
+      </div>
+
+      <!-- Uploaded Reports Section (scrolls independently) -->
+      <div class="flex-1 min-h-0 flex flex-col gap-space-xs">
+        <div class="px-2 py-1 flex items-center justify-between shrink-0">
+          <span class="font-label-md text-label-md text-on-surface-variant dark:text-slate-300">Uploaded Reports</span>
+          <span id="sidebar-reports-count" class="font-label-sm text-label-sm text-on-surface-variant dark:text-slate-200 bg-surface-container dark:bg-slate-700 px-1.5 py-0.5 rounded-full">0</span>
+        </div>
+        <div class="flex-1 min-h-0 overflow-y-auto chat-scroll pr-1 flex flex-col gap-1.5" id="reports-list"></div>
+      </div>
+    </div>
+
+    <!-- Bottom User Profile Section -->
+    <div class="pt-space-md border-t border-outline-variant dark:border-slate-700 flex items-center justify-between gap-2 shrink-0">
+      <button type="button" onclick="openSettingsModal()" class="flex items-center gap-2.5 min-w-0 flex-1 text-left rounded-lg p-1 -m-1 hover:bg-surface-container/60 dark:hover:bg-slate-800 transition-colors">
+        <div class="w-8 h-8 rounded-full bg-surface-container-highest dark:bg-primary/30 text-primary dark:text-inverse-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]">account_circle</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span id="sidebar-profile-name" class="font-label-md text-label-md text-on-surface dark:text-inverse-on-surface font-semibold truncate">Clinical User</span>
+          <span id="sidebar-profile-sub" class="font-label-sm text-label-sm text-on-surface-variant dark:text-slate-400 truncate">Clinical Workspace</span>
+        </div>
+      </button>
+      <button aria-label="Account settings" title="Settings &amp; Health" onclick="openSettingsModal()" class="text-on-surface-variant dark:text-slate-300 hover:text-on-surface p-1 rounded-lg hover:bg-surface-container dark:hover:bg-slate-800 transition-colors duration-150 shrink-0" type="button">
+        <span class="material-symbols-outlined text-[18px]">more_horiz</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="flex-1 flex flex-col h-screen bg-surface-container-lowest dark:bg-slate-950 min-w-0">
+    <!-- Top Header (TopNavBar) -->
+    <header class="w-full border-b border-outline-variant dark:border-slate-700 bg-surface-container-lowest dark:bg-inverse-surface px-4 sm:px-space-lg py-space-sm flex justify-between items-center gap-3 shrink-0">
+      <div class="flex items-center gap-3 sm:gap-space-md min-w-0">
+        <button type="button" class="lg:hidden p-1.5 rounded-lg text-on-surface-variant dark:text-slate-200 hover:bg-surface-container-low dark:hover:bg-slate-800" onclick="toggleSidebar(true)" aria-label="Open menu">
+          <span class="material-symbols-outlined text-[20px]">menu</span>
+        </button>
+        <h1 class="font-title-md text-title-md text-on-surface dark:text-inverse-on-surface font-semibold tracking-tight truncate">Medical Report Assistant</h1>
+        <div class="hidden sm:block h-4 w-px bg-outline-variant dark:bg-slate-600"></div>
+        <!-- Active PDF Pill / Scope Selector Trigger -->
+        <div class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low dark:bg-slate-800 border border-outline-variant dark:border-slate-600 text-primary dark:text-inverse-primary font-label-md text-label-md truncate max-w-xs" id="active-report-pill">
+          <span class="material-symbols-outlined text-[16px] shrink-0">description</span>
+          <span class="truncate" id="active-report-name">All uploaded reports</span>
+          <button id="clear-active-scope-btn" type="button" onclick="selectDocumentScope('')" title="Search across all reports" aria-label="Clear active report focus" class="hidden ml-0.5 text-on-surface-variant hover:text-error">
+            <span class="material-symbols-outlined text-[14px]">close</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-space-sm shrink-0">
+        <button id="topbar-upload-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant dark:border-slate-600 bg-surface-container-lowest dark:bg-slate-800 text-on-surface dark:text-inverse-on-surface hover:bg-surface-container-low dark:hover:bg-slate-700 font-label-md text-label-md transition-colors duration-150" type="button">
+          <span class="material-symbols-outlined text-[16px] text-primary dark:text-inverse-primary">upload_file</span>
+          <span class="hidden sm:inline">Upload Report</span>
+        </button>
+        <button id="theme-toggle-btn" aria-label="Toggle dark mode" title="Toggle theme" onclick="toggleTheme()" class="p-2 rounded-lg text-on-surface-variant dark:text-slate-300 hover:bg-surface-container-low dark:hover:bg-slate-800 hover:text-on-surface transition-colors duration-150" type="button">
+          <span id="theme-toggle-icon" class="material-symbols-outlined text-[20px]">dark_mode</span>
+        </button>
+        <button id="topbar-help-btn" aria-label="Help &amp; Medical Safety Notice" title="Help &amp; Medical Safety Notice" onclick="openHelpModal()" class="p-2 rounded-lg text-on-surface-variant dark:text-slate-300 hover:bg-surface-container-low dark:hover:bg-slate-800 hover:text-on-surface transition-colors duration-150" type="button">
+          <span class="material-symbols-outlined text-[20px]">help_outline</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hidden shared file input -->
+    <input accept=".pdf,application/pdf" class="hidden" id="pdf-file-input" type="file" />
+
+    <!-- ==================== VIEW 1: CHAT CONVERSATION (SCREEN 2 DESIGN) ==================== -->
+    <section id="view-chat" class="view-panel active flex-1 flex-col min-h-0">
+      <main class="flex-1 overflow-y-auto chat-scroll px-4 sm:px-space-lg py-space-lg" id="chat-container">
+        <div class="max-w-[780px] mx-auto flex flex-col gap-space-lg pb-6" id="chat-messages">
+          <!-- Populated dynamically with AI Welcome Message + 4 Chips + Conversation -->
+        </div>
+      </main>
+
+      <!-- Fixed Bottom Message Input Bar -->
+      <footer class="px-4 sm:px-space-lg pb-space-md pt-2 bg-surface-container-lowest dark:bg-slate-950 shrink-0">
+        <div class="max-w-[780px] mx-auto">
+          <form class="flex items-center gap-2 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant dark:border-slate-700 focus-within:border-primary-container focus-within:ring-2 focus-within:ring-primary-fixed dark:focus-within:ring-primary/25 rounded-xl px-3 py-2 composer-shadow transition-all duration-150" id="chat-form">
+            <button aria-label="Upload or attach medical report" onclick="openUploadView()" class="p-2 rounded-lg text-on-surface-variant dark:text-slate-300 hover:bg-surface-container-low dark:hover:bg-slate-800 hover:text-primary transition-colors duration-150 shrink-0" title="Upload PDF report" type="button">
+              <span class="material-symbols-outlined text-[20px]">attach_file</span>
+            </button>
+            <input autocomplete="off" class="flex-1 min-w-0 bg-transparent border-none focus:ring-0 font-body-md text-body-md text-on-surface dark:text-inverse-on-surface placeholder:text-on-surface-variant dark:placeholder:text-slate-400 py-1.5" id="chat-input" placeholder="Ask anything about your medical report..." type="text" />
+            <button id="chat-submit-btn" aria-label="Send message" class="p-2 rounded-lg bg-primary-container text-on-primary hover:bg-primary transition-colors duration-150 flex items-center justify-center shrink-0 disabled:opacity-60" type="submit">
+              <span class="material-symbols-outlined text-[20px]">arrow_upward</span>
+            </button>
+          </form>
+          <p class="text-center font-label-sm text-label-sm text-on-surface-variant dark:text-slate-400 mt-2">
+            <strong class="font-medium text-on-surface dark:text-slate-300">Medical Safety Notice:</strong> MediReport AI provides informational summaries using cited report text only and does not replace professional medical advice.
+          </p>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== VIEW 2: UPLOAD SCREEN (SCREEN 1 DESIGN) ==================== -->
+    <section id="view-upload" class="view-panel flex-1 flex-col min-h-0">
+      <div class="flex-1 overflow-y-auto flex items-center justify-center px-4 sm:px-space-lg py-space-lg">
+        <div class="w-full max-w-2xl mx-auto flex flex-col items-center text-center">
+          <!-- Subtle AI Badge -->
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-fixed dark:bg-secondary/30 text-secondary dark:text-secondary-fixed-dim font-label-md text-label-md mb-space-md">
+            <span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+            <span>Clinical Document Intelligence</span>
+          </div>
+          <!-- Heading & Subtitle -->
+          <h2 class="font-headline-lg text-headline-lg text-on-surface dark:text-inverse-on-surface mb-space-sm">
+            Understand Your Medical Reports with AI
+          </h2>
+          <p class="font-body-lg text-body-lg text-on-surface-variant dark:text-slate-300 mb-space-lg max-w-lg">
+            Upload your medical report and ask anything about it.
+          </p>
+          <!-- Drag-and-Drop PDF Upload Area -->
+          <div class="w-full rounded-xl border-2 border-dashed border-outline-variant dark:border-slate-600 hover:border-primary-container bg-surface-container-low/50 dark:bg-slate-900/60 hover:bg-surface-container-low dark:hover:bg-slate-800/70 transition-colors duration-150 p-10 sm:p-12 flex flex-col items-center justify-center ambient-shadow cursor-pointer" id="drop-zone">
+            <div class="w-14 h-14 rounded-full bg-primary-fixed dark:bg-primary/25 text-primary dark:text-inverse-primary flex items-center justify-center mb-space-md">
+              <span class="material-symbols-outlined text-[28px]">cloud_upload</span>
+            </div>
+            <p class="font-title-md text-title-md text-on-surface dark:text-inverse-on-surface mb-1">
+              Drag and drop your PDF here
+            </p>
+            <p class="font-body-sm text-body-sm text-on-surface-variant dark:text-slate-400 mb-space-lg">
+              or select a file from your computer
+            </p>
+            <button class="inline-flex items-center gap-space-sm bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg px-5 py-2.5 rounded-lg transition-colors duration-150" id="browse-files-btn" type="button">
+              <span class="material-symbols-outlined text-[18px]">folder_open</span>
+              <span>Browse Files</span>
+            </button>
+            <div class="flex flex-wrap items-center justify-center gap-4 mt-space-md">
+              <p class="font-label-md text-label-md text-on-surface-variant dark:text-slate-400">
+                Supported format: PDF (max 25 MB)
+              </p>
+              <label class="inline-flex items-center gap-1.5 font-label-md text-label-md text-on-surface-variant dark:text-slate-300 cursor-pointer" onclick="event.stopPropagation()">
+                <input id="replace-existing-checkbox" type="checkbox" class="rounded border-outline-variant text-primary focus:ring-primary h-3.5 w-3.5" />
+                <span>Replace if filename exists</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Upload Progress Card -->
+          <div id="upload-status-card" class="hidden w-full mt-4 rounded-xl border border-outline-variant dark:border-slate-700 bg-surface-container-lowest dark:bg-inverse-surface p-4 text-left ambient-shadow space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div id="upload-pipeline-filename" class="font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface truncate">document.pdf</div>
+                <div id="upload-pipeline-meta" class="font-body-sm text-body-sm text-on-surface-variant dark:text-slate-400">Processing...</div>
+              </div>
+              <span id="upload-pipeline-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-fixed text-secondary shrink-0">Processing</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-surface-container dark:bg-slate-800 overflow-hidden">
+              <div id="upload-pipeline-bar" class="h-full bg-primary-container rounded-full transition-all duration-300" style="width: 25%"></div>
+            </div>
+            <div id="upload-pipeline-actions" class="hidden flex flex-wrap items-center justify-end gap-2 pt-1">
+              <button id="upload-inspect-btn" type="button" class="px-3 py-1.5 rounded-lg border border-outline-variant dark:border-slate-600 text-on-surface dark:text-inverse-on-surface hover:border-primary hover:text-primary font-label-md text-label-md transition-colors">Inspect Report</button>
+              <button id="upload-ask-btn" type="button" class="px-3 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md transition-colors">Open in Chat</button>
+            </div>
+          </div>
+
+          <button id="back-to-chat-from-upload" type="button" onclick="setView('chat')" class="hidden mt-4 inline-flex items-center gap-1.5 text-label-md text-primary dark:text-inverse-primary hover:underline">
+            <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+            <span>Back to Assistant Chat</span>
+          </button>
+        </div>
+      </div>
+      <p class="text-center font-label-sm text-label-sm text-on-surface-variant dark:text-slate-400 pb-3 px-4 shrink-0">
+        <strong class="font-medium text-on-surface dark:text-slate-300">Medical Safety Notice:</strong> MediReport AI provides informational summaries using cited report text only and does not replace professional medical advice.
+      </p>
+    </section>
+
+    <!-- ==================== VIEW 3: REPORT DETAILS & PDF VIEWER ==================== -->
+    <section id="view-details" class="view-panel flex-1 flex-col min-h-0 overflow-y-auto chat-scroll px-4 sm:px-space-lg py-space-lg">
+      <div class="max-w-5xl mx-auto w-full space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" onclick="setView('chat')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-outline-variant dark:border-slate-600 hover:border-primary hover:text-primary font-label-md text-label-md transition-colors shrink-0">
+              <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+              <span>Back</span>
+            </button>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 id="details-doc-name" class="font-headline-sm text-headline-sm text-on-surface dark:text-inverse-on-surface truncate">Report Details</h2>
+                <span id="details-type-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">Report</span>
+                <span id="details-status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">Ready</span>
+              </div>
+              <p id="details-meta-sub" class="font-body-sm text-body-sm text-on-surface-variant dark:text-slate-400">Loading report metadata...</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="details-reingest-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant dark:border-slate-600 hover:border-primary hover:text-primary font-label-md text-label-md transition-colors">
+              <span class="material-symbols-outlined text-[16px]">refresh</span>
+              <span>Re-ingest</span>
+            </button>
+            <a id="details-download-link" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant dark:border-slate-600 hover:border-primary hover:text-primary font-label-md text-label-md transition-colors">
+              <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+              <span>Open PDF</span>
+            </a>
+            <button id="details-ask-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md transition-colors">
+              <span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+              <span>Ask AI About Report</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 space-y-5">
+            <div class="rounded-xl border border-outline-variant dark:border-slate-700 bg-surface-container-lowest dark:bg-inverse-surface p-5 ambient-shadow space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[18px] text-secondary dark:text-secondary-fixed-dim">auto_awesome</span>
+                  <h3 class="font-title-md text-title-md text-on-surface dark:text-inverse-on-surface">AI Plain-Language Summary</h3>
+                </div>
+                <button id="details-refresh-summary-btn" type="button" class="text-label-md text-primary dark:text-inverse-primary hover:underline">Refresh</button>
+              </div>
+              <div id="details-ai-summary" class="font-body-sm text-body-sm text-on-surface dark:text-slate-200 leading-relaxed space-y-2">
+                Generating grounded summary...
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-outline-variant dark:border-slate-700 bg-surface-container-lowest dark:bg-inverse-surface p-5 ambient-shadow space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="font-title-md text-title-md text-on-surface dark:text-inverse-on-surface">Key Findings &amp; Biomarkers</h3>
+                <span id="details-findings-count" class="font-label-sm text-label-sm text-on-surface-variant dark:text-slate-400">0 items</span>
+              </div>
+              <div id="details-findings-list" class="divide-y divide-outline-variant/50 dark:divide-slate-700"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <div class="rounded-xl border border-outline-variant dark:border-slate-700 bg-surface-container-lowest dark:bg-inverse-surface overflow-hidden ambient-shadow">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-outline-variant/60 dark:border-slate-700 bg-surface-container-low/50 dark:bg-slate-900/50">
+                <div class="flex items-center gap-1 rounded-lg bg-surface-container dark:bg-slate-800 p-0.5">
+                  <button id="preview-sheet-btn" type="button" onclick="setPreviewMode('sheet')" class="px-2.5 py-1 rounded-md font-label-md text-label-md bg-primary-container text-on-primary">Extracted View</button>
+                  <button id="preview-pdf-btn" type="button" onclick="setPreviewMode('pdf')" class="px-2.5 py-1 rounded-md font-label-md text-label-md text-on-surface-variant dark:text-slate-300">Raw PDF</button>
+                </div>
+                <div class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant dark:text-slate-300">
+                  <button id="details-prev-page" type="button" class="p-1 rounded hover:bg-surface-container dark:hover:bg-slate-700 disabled:opacity-40" aria-label="Previous page">
+                    <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                  </button>
+                  <span id="details-page-indicator">Page 1 of 1</span>
+                  <button id="details-next-page" type="button" class="p-1 rounded hover:bg-surface-container dark:hover:bg-slate-700 disabled:opacity-40" aria-label="Next page">
+                    <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                  </button>
+                </div>
+              </div>
+              <div id="details-sheet-body" class="p-5 max-h-[540px] overflow-y-auto space-y-3 text-body-sm"></div>
+              <div id="details-pdf-iframe-wrap" class="hidden"></div>
+            </div>
+
+            <details class="rounded-xl border border-outline-variant dark:border-slate-700 bg-surface-container-lowest dark:bg-inverse-surface p-4">
+              <summary class="cursor-pointer font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface">Full Raw Extracted Text</summary>
+              <pre id="details-raw-text" class="mt-3 p-3 rounded-lg bg-surface-container-low/60 dark:bg-slate-900 text-xs text-on-surface dark:text-slate-200 whitespace-pre-wrap break-words max-h-64 overflow-y-auto"></pre>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Help & Medical Safety Notice Modal -->
+  <div id="help-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4" onclick="if (event.target === this) closeModal('help-modal')">
+    <div class="bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-slate-700 rounded-xl shadow-xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary dark:text-inverse-primary">verified_user</span>
+          <h3 class="font-headline-sm text-headline-sm text-on-surface dark:text-inverse-on-surface">Help &amp; Medical Safety Notice</h3>
+        </div>
+        <button type="button" onclick="closeModal('help-modal')" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low dark:hover:bg-slate-700" aria-label="Close">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <div class="rounded-lg bg-surface-container-low dark:bg-slate-800/80 border border-outline-variant/60 dark:border-slate-700 p-4 space-y-1.5">
+        <div class="font-label-lg text-label-lg text-primary dark:text-inverse-primary">Medical Safety Notice &amp; Grounding Policy</div>
+        <p class="font-body-sm text-body-sm text-on-surface-variant dark:text-slate-300">
+          MediReport AI is strictly for educational understanding of your uploaded PDF reports. Every claim is verified against retrieved report excerpts with clickable <code class="font-semibold">[Source N]</code> citations. It does not diagnose medical conditions or prescribe treatment. Always consult a qualified healthcare professional.
+        </p>
+      </div>
+      <div class="space-y-2 font-body-sm text-body-sm text-on-surface-variant dark:text-slate-300">
+        <p><strong class="text-on-surface dark:text-inverse-on-surface">Report Selection:</strong> Click any report in the left sidebar to focus Q&amp;A on that file, or click the close icon in the top pill to search across all reports.</p>
+        <p><strong class="text-on-surface dark:text-inverse-on-surface">Inline Citations:</strong> Click any <code class="font-semibold">Filename &bull; Page</code> pill in an AI answer to open that exact PDF page, or inspect the source excerpts below each answer.</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant/60 dark:border-slate-700">
+        <div class="flex items-center gap-2">
+          <a href="/docs" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-outline-variant dark:border-slate-600 hover:border-primary hover:text-primary font-label-md text-label-md">API Docs</a>
+          <a href="/health" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-outline-variant dark:border-slate-600 hover:border-primary hover:text-primary font-label-md text-label-md">Health JSON</a>
+        </div>
+        <button type="button" onclick="closeModal('help-modal')" class="px-4 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Profile Modal -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4" onclick="if (event.target === this) closeModal('settings-modal')">
+    <div class="bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-slate-700 rounded-xl shadow-xl max-w-lg w-full p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <h3 class="font-headline-sm text-headline-sm text-on-surface dark:text-inverse-on-surface">Workspace Profile &amp; Settings</h3>
+        <button type="button" onclick="closeModal('settings-modal')" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low dark:hover:bg-slate-700" aria-label="Close">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="profile-name-input" class="block font-label-md text-label-md text-on-surface-variant dark:text-slate-300 mb-1">Display Name</label>
+            <input id="profile-name-input" type="text" placeholder="e.g., Dr. Patel or Alex" class="w-full rounded-lg border border-outline-variant dark:border-slate-600 bg-surface-container-lowest dark:bg-slate-800 px-3 py-2 text-body-md text-on-surface dark:text-inverse-on-surface" />
+          </div>
+          <div>
+            <label for="profile-role-input" class="block font-label-md text-label-md text-on-surface-variant dark:text-slate-300 mb-1">Workspace Label</label>
+            <input id="profile-role-input" type="text" placeholder="Clinical Workspace" class="w-full rounded-lg border border-outline-variant dark:border-slate-600 bg-surface-container-lowest dark:bg-slate-800 px-3 py-2 text-body-md text-on-surface dark:text-inverse-on-surface" />
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-outline-variant/60 dark:border-slate-700">
+          <div>
+            <label for="setting-topk-input" class="block font-label-md text-label-md text-on-surface-variant dark:text-slate-300 mb-1">Q&amp;A Chunks (1–10)</label>
+            <input id="setting-topk-input" type="number" min="1" max="10" value="4" class="w-full rounded-lg border border-outline-variant dark:border-slate-600 bg-surface-container-lowest dark:bg-slate-800 px-3 py-2 text-body-md text-on-surface dark:text-inverse-on-surface" />
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between gap-3 pt-2 border-t border-outline-variant/60 dark:border-slate-700 cursor-pointer">
+          <div>
+            <div class="font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface">Replace duplicate uploads by default</div>
+            <div class="font-body-sm text-body-sm text-on-surface-variant dark:text-slate-400">Automatically overwrite matching filenames</div>
+          </div>
+          <input id="setting-replace-checkbox" type="checkbox" class="rounded border-outline-variant text-primary focus:ring-primary h-4 w-4" />
+        </label>
+
+        <div class="rounded-lg bg-surface-container-low/70 dark:bg-slate-800/70 border border-outline-variant/60 dark:border-slate-700 p-3 text-body-sm space-y-1">
+          <div class="font-label-md text-label-md text-on-surface dark:text-inverse-on-surface">System Health (<code class="text-xs">/health</code>)</div>
+          <div id="modal-health-details" class="text-on-surface-variant dark:text-slate-300">Checking backend...</div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-outline-variant/60 dark:border-slate-700">
+        <button type="button" onclick="exportChats()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant dark:border-slate-600 hover:border-primary hover:text-primary font-label-md text-label-md">
+          <span class="material-symbols-outlined text-[16px]">download</span>
+          <span>Export Chats</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeModal('settings-modal')" class="px-3.5 py-1.5 rounded-lg border border-outline-variant dark:border-slate-600 font-label-md text-label-md">Cancel</button>
+          <button type="button" onclick="savePreferences()" class="px-4 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        CHATS: "medireport_sessions_v2",
+        ACTIVE_CHAT: "medireport_active_session_v2",
+        SETTINGS: "medireport_settings_v1",
+        PROFILE: "medireport_profile_v1",
+        THEME: "medireport_theme_v1",
+        DOC_SUMMARIES: "medireport_doc_summaries_v1"
+      };
+
+      const SUGGESTED_QUESTIONS = [
+        "Summarize my report.",
+        "Explain my test results.",
+        "Which values are abnormal?",
+        "Explain the medical terms in simple language."
+      ];
+
+      const state = {
+        view: "chat",
+        documents: [],
+        activeDoc: null,
+        chats: [],
+        activeChatId: null,
+        details: {
+          docName: null,
+          record: null,
+          pages: [],
+          extractedText: "",
+          currentPage: 1,
+          previewMode: "sheet",
+          token: 0
+        },
+        pipelineTimer: null
+      };
+
+      const els = {
+        dropZone: document.getElementById("drop-zone"),
+        fileInput: document.getElementById("pdf-file-input"),
+        browseBtn: document.getElementById("browse-files-btn"),
+        sidebarUploadBtn: document.getElementById("sidebar-upload-btn"),
+        topbarUploadBtn: document.getElementById("topbar-upload-btn"),
+        newChatBtn: document.getElementById("new-chat-btn"),
+        reportsList: document.getElementById("reports-list"),
+        reportsCount: document.getElementById("sidebar-reports-count"),
+        recentChatsList: document.getElementById("recent-chats-list"),
+        clearChatsBtn: document.getElementById("clear-chats-btn"),
+        replaceCheckbox: document.getElementById("replace-existing-checkbox"),
+        chatForm: document.getElementById("chat-form"),
+        chatInput: document.getElementById("chat-input"),
+        chatMessages: document.getElementById("chat-messages"),
+        chatContainer: document.getElementById("chat-container"),
+        activeReportName: document.getElementById("active-report-name"),
+        clearActiveScopeBtn: document.getElementById("clear-active-scope-btn")
+      };
+
+      function escapeHtml(value) {
+        const div = document.createElement("div");
+        div.textContent = value == null ? "" : String(value);
+        return div.innerHTML;
+      }
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function saveJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      function getSettings() {
+        return Object.assign(
+          { topK: 4, defaultReplace: false },
+          loadJson(STORAGE_KEYS.SETTINGS, {})
+        );
+      }
+
+      function getProfile() {
+        return Object.assign(
+          { displayName: "Clinical User", roleLabel: "Clinical Workspace" },
+          loadJson(STORAGE_KEYS.PROFILE, {})
+        );
+      }
+
+      function formatDate(isoStr) {
+        if (!isoStr) return "";
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return "";
+        return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+      }
+
+      function scrollToBottom() {
+        els.chatContainer.scrollTop = els.chatContainer.scrollHeight;
+      }
+
+      window.toggleSidebar = function (open) {
+        const sidebar = document.getElementById("sidebar");
+        const backdrop = document.getElementById("mobile-backdrop");
+        if (open) {
+          sidebar.classList.remove("-translate-x-full");
+          backdrop.classList.remove("hidden");
+        } else {
+          sidebar.classList.add("-translate-x-full");
+          backdrop.classList.add("hidden");
+        }
+      };
+
+      window.setView = function (viewName) {
+        state.view = viewName;
+        document.querySelectorAll(".view-panel").forEach((el) => {
+          el.classList.toggle("active", el.id === `view-${viewName}`);
+        });
+        if (viewName !== "details") {
+          const iframeWrap = document.getElementById("details-pdf-iframe-wrap");
+          if (iframeWrap) {
+            iframeWrap.innerHTML = "";
+            iframeWrap.classList.add("hidden");
+          }
+        }
+        window.toggleSidebar(false);
+        renderRecentChats();
+      };
+
+      window.openUploadView = function () {
+        const backBtn = document.getElementById("back-to-chat-from-upload");
+        if (backBtn) {
+          backBtn.classList.toggle("hidden", state.documents.length === 0);
+        }
+        window.setView("upload");
+      };
+
+      // ======================== THEME ========================
+      function applyTheme(theme) {
+        const html = document.documentElement;
+        const icon = document.getElementById("theme-toggle-icon");
+        if (theme === "dark") {
+          html.classList.remove("light");
+          html.classList.add("dark");
+          if (icon) icon.textContent = "light_mode";
+        } else {
+          html.classList.remove("dark");
+          html.classList.add("light");
+          if (icon) icon.textContent = "dark_mode";
+        }
+        localStorage.setItem(STORAGE_KEYS.THEME, theme);
+      }
+
+      window.toggleTheme = function () {
+        const isDark = document.documentElement.classList.contains("dark");
+        applyTheme(isDark ? "light" : "dark");
+      };
+
+      // ======================== MODALS & PREFERENCES ========================
+      window.openHelpModal = function () {
+        const m = document.getElementById("help-modal");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+      };
+
+      window.openSettingsModal = function () {
+        const profile = getProfile();
+        const settings = getSettings();
+        document.getElementById("profile-name-input").value = profile.displayName || "";
+        document.getElementById("profile-role-input").value = profile.roleLabel || "";
+        document.getElementById("setting-topk-input").value = settings.topK;
+        document.getElementById("setting-replace-checkbox").checked = !!settings.defaultReplace;
+        const m = document.getElementById("settings-modal");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+        checkHealth();
+      };
+
+      window.closeModal = function (id) {
+        const m = document.getElementById(id);
+        if (!m) return;
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      };
+
+      window.savePreferences = function () {
+        const displayName = document.getElementById("profile-name-input").value.trim() || "Clinical User";
+        const roleLabel = document.getElementById("profile-role-input").value.trim() || "Clinical Workspace";
+        const topK = Math.min(10, Math.max(1, Number(document.getElementById("setting-topk-input").value) || 4));
+        const defaultReplace = document.getElementById("setting-replace-checkbox").checked;
+
+        saveJson(STORAGE_KEYS.PROFILE, { displayName, roleLabel });
+        saveJson(STORAGE_KEYS.SETTINGS, { topK, defaultReplace });
+        if (els.replaceCheckbox) els.replaceCheckbox.checked = defaultReplace;
+        renderProfile();
+        window.closeModal("settings-modal");
+      };
+
+      function renderProfile() {
+        const profile = getProfile();
+        document.getElementById("sidebar-profile-name").textContent = profile.displayName || "Clinical User";
+        document.getElementById("sidebar-profile-sub").textContent = profile.roleLabel || "Clinical Workspace";
+      }
+
+      // ======================== HEALTH & DOCUMENTS ========================
+      async function checkHealth() {
+        const modalHealth = document.getElementById("modal-health-details");
+        try {
+          const res = await fetch("/health");
+          const data = await res.json();
+          if (modalHealth) {
+            modalHealth.innerHTML = `Status: <strong>${escapeHtml(data.status)}</strong> &bull; PDFs: <strong>${data.documents_count}</strong> &bull; Vector Chunks: <strong>${data.chunks_count}</strong>`;
+          }
+        } catch {
+          if (modalHealth) modalHealth.innerHTML = `<span class="text-error">Unable to reach /health endpoint.</span>`;
+        }
+      }
+
+      async function loadDocuments(initialLoad = false) {
+        try {
+          const res = await fetch("/api/documents");
+          const data = await res.json();
+          state.documents = data.documents || [];
+          state.activeDoc = data.active_document || null;
+          renderReportsList();
+          renderActiveReportPill();
+          checkHealth();
+
+          if (initialLoad) {
+            const readyDocs = state.documents.filter((d) => d.status === "ready" || d.status === "ocr_partial");
+            if (readyDocs.length === 0 && !getActiveChat()) {
+              window.openUploadView();
+            } else {
+              window.setView("chat");
+              renderChatThread();
+            }
+          }
+        } catch {
+          els.reportsList.innerHTML = `<div class="px-3 py-2 rounded-lg bg-error-container/40 text-error text-body-sm">Failed to load reports.</div>`;
+        }
+      }
+
+      function getReportStatusBadge(status) {
+        if (status === "ready") {
+          return { text: "Ready", dot: "bg-primary-container", cls: "text-primary bg-surface-container-low dark:bg-primary/25 dark:text-inverse-primary" };
+        }
+        if (status === "ocr_partial") {
+          return { text: "Partial OCR", dot: "bg-tertiary", cls: "text-on-tertiary-fixed bg-tertiary-fixed" };
+        }
+        if (status === "failed") {
+          return { text: "Failed", dot: "bg-error", cls: "text-on-error-container bg-error-container" };
+        }
+        return { text: "Pending", dot: "bg-outline", cls: "text-on-surface-variant bg-surface-container" };
+      }
+
+      function renderReportsList() {
+        const docs = state.documents;
+        els.reportsCount.textContent = String(docs.length);
+
+        if (!docs.length) {
+          els.reportsList.innerHTML = `<div class="px-3 py-2.5 rounded-lg border border-dashed border-outline-variant/70 dark:border-slate-700 text-body-sm text-on-surface-variant dark:text-slate-400">No reports uploaded yet.</div>`;
+          return;
+        }
+
+        els.reportsList.innerHTML = docs.map((doc) => {
+          const isActive = doc.document_name === state.activeDoc;
+          const nameEsc = escapeHtml(doc.document_name);
+          const badge = getReportStatusBadge(doc.status);
+          const cardClasses = isActive
+            ? "bg-surface-container-lowest dark:bg-slate-800 border border-primary-container ambient-shadow"
+            : "hover:bg-surface-container dark:hover:bg-slate-800/70 border border-transparent";
+
+          return `
+            <div class="report-item group flex items-start justify-between gap-2 p-2.5 rounded-lg ${cardClasses} cursor-pointer transition-colors duration-150" data-filename="${nameEsc}">
+              <div class="flex items-start gap-2.5 min-w-0 flex-1" data-doc-action="focus" data-doc="${nameEsc}">
+                <span class="material-symbols-outlined text-[20px] ${isActive ? "text-primary dark:text-inverse-primary" : "text-on-surface-variant dark:text-slate-400"} shrink-0 mt-0.5">description</span>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-label-md text-label-md text-on-surface dark:text-inverse-on-surface ${isActive ? "font-semibold" : ""} truncate" title="${nameEsc}">${nameEsc}</span>
+                  <div class="flex items-center gap-1.5 mt-1">
+                    <span class="inline-flex items-center gap-1 font-label-sm text-label-sm ${badge.cls} px-2 py-0.5 rounded-full">
+                      <span class="w-1.5 h-1.5 rounded-full ${badge.dot}"></span>
+                      ${badge.text}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button aria-label="Inspect ${nameEsc}" data-doc-action="details" data-doc="${nameEsc}" class="opacity-0 group-hover:opacity-100 text-on-surface-variant dark:text-slate-300 hover:text-primary p-0.5 rounded transition-all duration-150" title="Inspect report details" type="button">
+                  <span class="material-symbols-outlined text-[16px]">visibility</span>
+                </button>
+                <button aria-label="Remove ${nameEsc}" data-doc-action="remove" data-doc="${nameEsc}" class="remove-report-btn opacity-0 group-hover:opacity-100 text-on-surface-variant dark:text-slate-300 hover:text-error p-0.5 rounded transition-all duration-150" title="Remove report" type="button">
+                  <span class="material-symbols-outlined text-[16px]">close</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderActiveReportPill() {
+        const readyCount = state.documents.filter((d) => d.status === "ready" || d.status === "ocr_partial").length;
+        if (state.activeDoc) {
+          els.activeReportName.textContent = state.activeDoc;
+          els.clearActiveScopeBtn.classList.remove("hidden");
+        } else {
+          els.activeReportName.textContent = readyCount > 0 ? `All uploaded reports (${readyCount})` : "No reports uploaded";
+          els.clearActiveScopeBtn.classList.add("hidden");
+        }
+      }
+
+      window.selectDocumentScope = async function (documentName) {
+        try {
+          const res = await fetch("/api/documents/select", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ document_name: documentName || null })
+          });
+          if (res.ok) {
+            await loadDocuments(false);
+          }
+        } catch {
+          // Ignore transient error
+        }
+      };
+
+      // ======================== UPLOAD PIPELINE ========================
+      window.triggerFilePicker = function () {
+        els.fileInput.click();
+      };
+
+      function showUploadProgress(filename, sizeBytes, pct, badgeText, badgeKind, detailText, showActions = false) {
+        const card = document.getElementById("upload-status-card");
+        const fnEl = document.getElementById("upload-pipeline-filename");
+        const metaEl = document.getElementById("upload-pipeline-meta");
+        const badgeEl = document.getElementById("upload-pipeline-badge");
+        const barEl = document.getElementById("upload-pipeline-bar");
+        const actionsEl = document.getElementById("upload-pipeline-actions");
+
+        card.classList.remove("hidden");
+        fnEl.textContent = filename;
+        const sizeLabel = sizeBytes ? `${(sizeBytes / 1024).toFixed(1)} KB · ` : "";
+        metaEl.textContent = `${sizeLabel}${detailText}`;
+        barEl.style.width = `${pct}%`;
+
+        const styles = {
+          running: "bg-secondary-fixed text-secondary",
+          success: "bg-primary-fixed text-on-primary-fixed-variant",
+          warn: "bg-tertiary-fixed text-on-tertiary-fixed",
+          error: "bg-error-container text-on-error-container"
+        };
+        badgeEl.className = `inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm shrink-0 ${styles[badgeKind] || styles.running}`;
+        badgeEl.textContent = badgeText;
+        barEl.className = `h-full rounded-full transition-all duration-300 ${badgeKind === "error" ? "bg-error" : "bg-primary-container"}`;
+
+        actionsEl.classList.toggle("hidden", !showActions);
+        if (showActions) {
+          document.getElementById("upload-inspect-btn").onclick = () => openReportDetails(filename);
+          document.getElementById("upload-ask-btn").onclick = async () => {
+            await window.selectDocumentScope(filename);
+            window.setView("chat");
+            renderChatThread();
+            els.chatInput.focus();
+          };
+        }
+      }
+
+      async function uploadFile(file) {
+        if (!file) return;
+        const replace = !!els.replaceCheckbox.checked;
+        window.openUploadView();
+
+        if (state.pipelineTimer) clearInterval(state.pipelineTimer);
+        let pct = 20;
+        const stages = ["Extracting document text...", "Classifying & chunking report...", "Creating vector embeddings..."];
+        let stageIdx = 0;
+        showUploadProgress(file.name, file.size, pct, "Uploading", "running", stages[0], false);
+        state.pipelineTimer = setInterval(() => {
+          pct = Math.min(88, pct + 18);
+          stageIdx = Math.min(stages.length - 1, stageIdx + 1);
+          showUploadProgress(file.name, file.size, pct, "Processing", "running", stages[stageIdx], false);
+        }, 650);
+
+        try {
+          const formData = new FormData();
+          formData.append("file", file, file.name);
+          formData.append("replace", String(replace));
+          const res = await fetch(
+            `/api/documents/upload?filename=${encodeURIComponent(file.name)}&replace=${replace}`,
+            { method: "POST", body: formData }
+          );
+          const data = await res.json();
+          clearInterval(state.pipelineTimer);
+          state.pipelineTimer = null;
+
+          const finalName = (data.record && data.record.document_name) || file.name;
+          if (data.status === "success") {
+            showUploadProgress(finalName, file.size, 100, "Ready", "success", data.message || "Indexed and ready for Q&A.", true);
+            await loadDocuments(false);
+            await window.selectDocumentScope(finalName);
+          } else if (data.status === "duplicate") {
+            showUploadProgress(finalName, file.size, 100, "Duplicate", "warn", data.message || "Filename already exists.", false);
+            await loadDocuments(false);
+          } else {
+            showUploadProgress(finalName, file.size, 100, "Failed", "error", data.message || "Extraction failed.", false);
+            await loadDocuments(false);
+          }
+        } catch {
+          if (state.pipelineTimer) {
+            clearInterval(state.pipelineTimer);
+            state.pipelineTimer = null;
+          }
+          showUploadProgress(file.name, file.size, 100, "Error", "error", "Upload request failed.", false);
+        }
+      }
+
+      async function deleteReport(docName) {
+        try {
+          const res = await fetch(`/api/documents/${encodeURIComponent(docName)}`, { method: "DELETE" });
+          if (res.ok) {
+            if (state.details.docName === docName && state.view === "details") {
+              window.setView("chat");
+            }
+            await loadDocuments(false);
+          }
+        } catch {
+          // Ignore transient error
+        }
+      }
+
+      async function reingestReport(docName) {
+        try {
+          const res = await fetch(`/api/documents/${encodeURIComponent(docName)}/reingest`, { method: "POST" });
+          await res.json();
+          await loadDocuments(false);
+          if (state.view === "details" && state.details.docName === docName) {
+            openReportDetails(docName);
+          }
+        } catch {
+          // Ignore transient error
+        }
+      }
+
+      // ======================== CHAT SESSIONS & SCREEN 2 RENDERING ========================
+      function getActiveChat() {
+        return state.chats.find((c) => c.id === state.activeChatId) || null;
+      }
+
+      function persistChats() {
+        saveJson(STORAGE_KEYS.CHATS, state.chats.slice(0, 25));
+        saveJson(STORAGE_KEYS.ACTIVE_CHAT, state.activeChatId);
+      }
+
+      function startNewChat() {
+        state.activeChatId = null;
+        saveJson(STORAGE_KEYS.ACTIVE_CHAT, null);
+        window.setView("chat");
+        renderChatThread();
+        renderRecentChats();
+        els.chatInput.focus();
+      }
+
+      function ensureActiveChat(firstQuestion) {
+        let chat = getActiveChat();
+        if (!chat) {
+          chat = {
+            id: "chat_" + Date.now(),
+            title: firstQuestion.length > 38 ? firstQuestion.slice(0, 38) + "..." : firstQuestion,
+            updatedAt: new Date().toISOString(),
+            messages: []
+          };
+          state.chats.unshift(chat);
+          state.activeChatId = chat.id;
+        }
+        return chat;
+      }
+
+      function renderRecentChats() {
+        els.clearChatsBtn.classList.toggle("hidden", state.chats.length === 0);
+        if (!state.chats.length) {
+          els.recentChatsList.innerHTML = `<div class="px-3 py-2 text-body-sm text-on-surface-variant dark:text-slate-400">No recent chats yet</div>`;
+          return;
+        }
+
+        els.recentChatsList.innerHTML = state.chats.map((chat) => {
+          const isActive = chat.id === state.activeChatId && state.view === "chat";
+          const rowClasses = isActive
+            ? "bg-surface-container dark:bg-slate-800 text-primary dark:text-inverse-primary font-semibold"
+            : "text-on-surface-variant dark:text-slate-300 hover:bg-surface-container dark:hover:bg-slate-800 hover:text-on-surface";
+
+          return `
+            <div class="group flex items-center gap-1 rounded-lg transition-colors duration-150 ${rowClasses}">
+              <button type="button" data-chat-id="${escapeHtml(chat.id)}" class="flex-1 flex items-center gap-2.5 px-3 py-2 font-body-sm text-body-sm text-left min-w-0">
+                <span class="material-symbols-outlined text-[18px] shrink-0">chat_bubble_outline</span>
+                <span class="truncate">${escapeHtml(chat.title)}</span>
+              </button>
+              <button type="button" data-delete-chat="${escapeHtml(chat.id)}" aria-label="Delete chat" class="opacity-0 group-hover:opacity-100 p-1 mr-1 rounded text-on-surface-variant hover:text-error transition-opacity shrink-0">
+                <span class="material-symbols-outlined text-[14px]">close</span>
+              </button>
+            </div>
+          `;
+        }).join("");
+      }
+
+      window.clearAllChats = function () {
+        state.chats = [];
+        state.activeChatId = null;
+        persistChats();
+        renderRecentChats();
+        renderChatThread();
+      };
+
+      window.exportChats = function () {
+        const blob = new Blob([JSON.stringify(state.chats, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "medireport-chat-history.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      function formatAnswerWithInlineCitations(answerText, sources, msgPrefix) {
+        const sourceMap = new Map();
+        (sources || []).forEach((s) => sourceMap.set(Number(s.source_number), s));
+
+        const lines = String(answerText || "").split(/\r?\n/);
+        const parts = [];
+        let inList = false;
+
+        const formatInline = (raw) => {
+          let s = escapeHtml(raw);
+          s = s.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-on-surface dark:text-inverse-on-surface">$1</strong>');
+          s = s.replace(/\*([^*\n]+)\*/g, '<em class="italic">$1</em>');
+          s = s.replace(/\[Source\s+(\d+)\]/gi, (_, numStr) => {
+            const num = Number(numStr);
+            const src = sourceMap.get(num);
+            if (src) {
+              const label = `${escapeHtml(src.document_name)} • Page ${escapeHtml(src.page_number || 1)}`;
+              return `<button type="button" onclick="highlightSource('${msgPrefix}-src-${num}')" title="View excerpt from ${label}" class="inline-flex items-center gap-1 ml-1 px-2.5 py-0.5 rounded-full bg-surface-container-low dark:bg-slate-800 border border-outline-variant dark:border-slate-600 text-primary dark:text-inverse-primary font-label-sm text-label-sm align-middle hover:border-primary-container transition-colors"><span class="material-symbols-outlined text-[13px]">description</span><span>${label}</span></button>`;
+            }
+            return `<span class="inline-flex items-center gap-1 ml-1 px-2 py-0.5 rounded-full bg-surface-container-low border border-outline-variant text-primary font-label-sm text-label-sm align-middle">[Source ${num}]</span>`;
+          });
+          return s;
+        };
+
+        const closeList = () => {
+          if (inList) {
+            parts.push("</ul>");
+            inList = false;
+          }
+        };
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) {
+            closeList();
+            continue;
+          }
+          if (/^---+$/.test(line)) {
+            closeList();
+            parts.push('<hr class="my-1 border-outline-variant dark:border-slate-700" />');
+            continue;
+          }
+          const hMatch = line.match(/^#{1,4}\s+(.+)$/);
+          if (hMatch) {
+            closeList();
+            parts.push(`<div class="font-title-md text-title-md text-on-surface dark:text-inverse-on-surface pt-1">${formatInline(hMatch[1])}</div>`);
+            continue;
+          }
+          const bMatch = line.match(/^(?:\*|-|\u2022)\s+(.+)$/);
+          if (bMatch) {
+            if (!inList) {
+              parts.push('<ul class="flex flex-col gap-2 pl-4 list-disc marker:text-primary">');
+              inList = true;
+            }
+            parts.push(`<li>${formatInline(bMatch[1])}</li>`);
+            continue;
+          }
+          closeList();
+          parts.push(`<p>${formatInline(line)}</p>`);
+        }
+        closeList();
+        return parts.join("");
+      }
+
+      window.highlightSource = function (elementId) {
+        const card = document.getElementById(elementId);
+        if (!card) return;
+        const detailsEl = card.closest("details");
+        if (detailsEl) detailsEl.open = true;
+        document.querySelectorAll(".source-card-highlight").forEach((el) => el.classList.remove("source-card-highlight"));
+        card.classList.add("source-card-highlight");
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      };
+
+      function renderSourceCards(sources, prefix) {
+        if (!sources || !sources.length) return "";
+        const cards = sources.map((src) => {
+          const pdfUrl = `/api/documents/${encodeURIComponent(src.document_name)}/pdf#page=${src.page_number || 1}`;
+          return `
+            <div id="${prefix}-src-${src.source_number}" class="bg-surface-container-lowest dark:bg-slate-800 border border-outline-variant dark:border-slate-700 rounded-xl p-3 text-body-sm transition-all space-y-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold text-primary dark:text-inverse-primary">[Source ${src.source_number}]</span>
+                <a class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-low dark:bg-slate-700 border border-outline-variant dark:border-slate-600 text-xs font-medium text-primary dark:text-inverse-primary hover:border-primary transition-colors shrink-0" href="${pdfUrl}" target="_blank" rel="noopener">Open Page ${escapeHtml(src.page_number || 1)}</a>
+              </div>
+              <div class="text-xs text-on-surface-variant dark:text-slate-400 break-words">
+                <strong class="text-on-surface dark:text-inverse-on-surface">${escapeHtml(src.document_name)}</strong> &bull; ${escapeHtml(src.document_type || "Report")} &bull; Chunk ${escapeHtml(src.chunk_id)}
+              </div>
+              <div class="bg-surface-container-low/60 dark:bg-slate-900/70 p-2 rounded-lg border border-outline-variant/60 dark:border-slate-700 max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-xs text-on-surface dark:text-slate-200">${escapeHtml(src.text)}</div>
+            </div>
+          `;
+        }).join("");
+        return `<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 mt-2">${cards}</div>`;
+      }
+
+      function createAiWelcomeBlock() {
+        const wrapper = document.createElement("div");
+        wrapper.className = "flex items-start gap-3.5";
+        wrapper.innerHTML = `
+          <div class="w-8 h-8 rounded-full bg-secondary-fixed dark:bg-secondary/30 text-secondary dark:text-secondary-fixed-dim flex items-center justify-center shrink-0 mt-0.5">
+            <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+          </div>
+          <div class="flex flex-col gap-space-md flex-1">
+            <div class="bg-surface-container-low dark:bg-slate-900 border border-outline-variant dark:border-slate-700 rounded-xl px-5 py-4 ambient-shadow">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="font-label-md text-label-md text-secondary dark:text-secondary-fixed-dim font-semibold">MediReport AI</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-fixed dark:bg-secondary/30 text-secondary dark:text-secondary-fixed-dim font-label-sm text-label-sm">
+                  <span class="material-symbols-outlined text-[12px]">auto_awesome</span>
+                  Clinical Assistant
+                </span>
+              </div>
+              <p class="font-body-md text-body-md text-on-surface dark:text-inverse-on-surface">
+                Hello! I'm your Medical Report Assistant. What would you like to know about your report?
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${SUGGESTED_QUESTIONS.map((q) => `
+                <button class="suggested-chip px-3.5 py-2 rounded-full bg-surface-container-lowest dark:bg-slate-800 border border-outline-variant dark:border-slate-600 hover:border-primary-container hover:bg-surface-container-low dark:hover:bg-slate-700 text-on-surface dark:text-slate-200 font-label-md text-label-md transition-colors duration-150" type="button">
+                  ${escapeHtml(q)}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        return wrapper;
+      }
+
+      function renderChatThread() {
+        els.chatMessages.innerHTML = "";
+        els.chatMessages.appendChild(createAiWelcomeBlock());
+
+        const chat = getActiveChat();
+        if (!chat || !chat.messages.length) {
+          scrollToBottom();
+          return;
+        }
+
+        chat.messages.forEach((msg, idx) => {
+          if (msg.role === "user") {
+            const userDiv = document.createElement("div");
+            userDiv.className = "flex justify-end";
+            userDiv.innerHTML = `
+              <div class="max-w-[75%] bg-primary-container text-on-primary rounded-xl px-4 py-3 ambient-shadow">
+                <p class="font-body-md text-body-md whitespace-pre-wrap"></p>
+              </div>
+            `;
+            userDiv.querySelector("p").textContent = msg.content;
+            els.chatMessages.appendChild(userDiv);
+          } else {
+            const sources = msg.sources || [];
+            const uniqueDocs = new Set(sources.map((s) => `${s.document_name}:${s.page_number}`));
+            const rightLabel = sources.length
+              ? `Reviewed ${sources.length} ${sources.length === 1 ? "excerpt" : "excerpts"} (${uniqueDocs.size} ${uniqueDocs.size === 1 ? "page" : "pages"})`
+              : escapeHtml(msg.status || "Assistant");
+
+            const sourcesSection = sources.length ? `
+              <details class="mt-3 pt-2.5 border-t border-outline-variant/60 dark:border-slate-700">
+                <summary class="cursor-pointer font-label-md text-label-md text-primary dark:text-inverse-primary hover:underline select-none">
+                  View ${sources.length} cited source ${sources.length === 1 ? "excerpt" : "excerpts"}
+                </summary>
+                ${renderSourceCards(sources, `msg-${idx}`)}
+              </details>
+            ` : "";
+
+            const aiDiv = document.createElement("div");
+            aiDiv.className = "flex items-start gap-3.5";
+            aiDiv.innerHTML = `
+              <div class="w-8 h-8 rounded-full bg-secondary-fixed dark:bg-secondary/30 text-secondary dark:text-secondary-fixed-dim flex items-center justify-center shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+              </div>
+              <div class="flex-1 bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-slate-700 rounded-xl px-5 py-4 ambient-shadow min-w-0">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="font-label-md text-label-md text-secondary dark:text-secondary-fixed-dim font-semibold">MediReport AI</span>
+                  <span class="font-label-sm text-label-sm text-on-surface-variant dark:text-slate-400">${rightLabel}</span>
+                </div>
+                <div class="flex flex-col gap-2.5 font-body-md text-body-md text-on-surface dark:text-slate-200 leading-relaxed">
+                  ${formatAnswerWithInlineCitations(msg.content, sources, `msg-${idx}`)}
+                </div>
+                ${sourcesSection}
+              </div>
+            `;
+            els.chatMessages.appendChild(aiDiv);
+          }
+        });
+
+        scrollToBottom();
+      }
+
+      async function submitQuestionText(question) {
+        const trimmed = (question || "").trim();
+        if (!trimmed) return;
+
+        const chat = ensureActiveChat(trimmed);
+        const historyForApi = chat.messages
+          .filter((m) => m.status === "success" || m.role === "user")
+          .map((m) => ({ role: m.role, content: m.content }));
+
+        chat.messages.push({ role: "user", content: trimmed });
+        chat.updatedAt = new Date().toISOString();
+        persistChats();
+        renderRecentChats();
+        window.setView("chat");
+        renderChatThread();
+
+        const thinkingEl = document.createElement("div");
+        thinkingEl.id = "thinking-indicator";
+        thinkingEl.className = "flex items-start gap-3.5";
+        thinkingEl.innerHTML = `
+          <div class="w-8 h-8 rounded-full bg-secondary-fixed dark:bg-secondary/30 text-secondary flex items-center justify-center shrink-0 mt-0.5">
+            <span class="material-symbols-outlined text-[18px] animate-spin">sync</span>
+          </div>
+          <div class="bg-surface-container-lowest dark:bg-inverse-surface border border-outline-variant dark:border-slate-700 rounded-xl px-4 py-3 ambient-shadow text-body-sm text-on-surface-variant dark:text-slate-300">
+            Reviewing your uploaded medical report...
+          </div>
+        `;
+        els.chatMessages.appendChild(thinkingEl);
+        scrollToBottom();
+
+        const submitBtn = document.getElementById("chat-submit-btn");
+        if (submitBtn) submitBtn.disabled = true;
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 90000);
+        try {
+          const settings = getSettings();
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({
+              question: trimmed,
+              conversation_history: historyForApi,
+              top_k: Number(settings.topK) || 4,
+              active_document: state.activeDoc || ""
+            })
+          });
+          clearTimeout(timeoutId);
+          const result = await res.json();
+          chat.messages.push({
+            role: "assistant",
+            content: result.answer || result.error || "No response returned.",
+            sources: result.sources || [],
+            status: result.status || (res.ok ? "error" : "invalid_request")
+          });
+        } catch (err) {
+          const isTimeout = err && err.name === "AbortError";
+          chat.messages.push({
+            role: "assistant",
+            content: isTimeout
+              ? "The request timed out while waiting for the AI response. Please try again."
+              : "Failed to reach the assistant backend. Please check that the server is running.",
+            sources: [],
+            status: "error"
+          });
+        } finally {
+          clearTimeout(timeoutId);
+          const ind = document.getElementById("thinking-indicator");
+          if (ind) ind.remove();
+          if (submitBtn) submitBtn.disabled = false;
+          persistChats();
+          renderRecentChats();
+          renderChatThread();
+        }
+      }
+
+      // ======================== REPORT DETAILS & PDF VIEWER ========================
+      function extractFindings(text) {
+        const items = [];
+        if (!text) return items;
+        const lines = text.split(/\r?\n/)
+          .map((l) => l.replace(/^\[Page\s+\d+\]\s*/i, "").replace(/^Section:\s*/i, "").trim())
+          .filter(Boolean);
+        const labRegex = /^([A-Za-z0-9 ,./()-]{2,40}):\s*([0-9]+(?:\.[0-9]+)?)\s*([A-Za-z/%^0-9]+)?(?:\s*\[?(HIGH|LOW|NORMAL|H|L)\]?)?(?:\s*\((?:Ref|Reference)\s*:\s*([^)]+)\))?/i;
+        const metaSkip = /^(report date|date|collected|reported|patient|hospital|document type|report type|ordering md|dob|page)$/i;
+
+        for (const line of lines) {
+          const m = line.match(labRegex);
+          if (m && !metaSkip.test(m[1].trim()) && (m[3] || m[4] || m[5])) {
+            const flag = (m[4] || "").toUpperCase();
+            let badgeText = "Normal";
+            let badgeClass = "bg-primary-fixed text-on-primary-fixed-variant";
+            if (flag === "HIGH" || flag === "H") {
+              badgeText = "High";
+              badgeClass = "bg-error-container text-on-error-container";
+            } else if (flag === "LOW" || flag === "L") {
+              badgeText = "Low";
+              badgeClass = "bg-tertiary-fixed text-on-tertiary-fixed";
+            }
+            items.push({
+              title: m[1].trim(),
+              subtitle: m[5] ? `Ref: ${m[5].trim()}` : "Lab Value",
+              value: `${m[2]}${m[3] ? " " + m[3].trim() : ""}`,
+              badgeText,
+              badgeClass
+            });
+          }
+        }
+        return items;
+      }
+
+      window.setPreviewMode = function (mode) {
+        state.details.previewMode = mode;
+        const sheetBtn = document.getElementById("preview-sheet-btn");
+        const pdfBtn = document.getElementById("preview-pdf-btn");
+        const sheetBody = document.getElementById("details-sheet-body");
+        const iframeWrap = document.getElementById("details-pdf-iframe-wrap");
+
+        if (mode === "pdf") {
+          pdfBtn.className = "px-2.5 py-1 rounded-md font-label-md text-label-md bg-primary-container text-on-primary";
+          sheetBtn.className = "px-2.5 py-1 rounded-md font-label-md text-label-md text-on-surface-variant dark:text-slate-300";
+          sheetBody.classList.add("hidden");
+          iframeWrap.classList.remove("hidden");
+          const url = `/api/documents/${encodeURIComponent(state.details.docName || "")}/pdf#page=${state.details.currentPage}`;
+          iframeWrap.innerHTML = `<iframe title="PDF Preview" src="${url}" class="w-full h-[540px] bg-white"></iframe>`;
+        } else {
+          sheetBtn.className = "px-2.5 py-1 rounded-md font-label-md text-label-md bg-primary-container text-on-primary";
+          pdfBtn.className = "px-2.5 py-1 rounded-md font-label-md text-label-md text-on-surface-variant dark:text-slate-300";
+          iframeWrap.innerHTML = "";
+          iframeWrap.classList.add("hidden");
+          sheetBody.classList.remove("hidden");
+          renderDetailsPage();
+        }
+      };
+
+      function renderDetailsPage() {
+        const pages = state.details.pages || [];
+        const total = Math.max(1, pages.length || (state.details.record && state.details.record.total_pages) || 1);
+        if (state.details.currentPage > total) state.details.currentPage = total;
+
+        document.getElementById("details-page-indicator").textContent = `Page ${state.details.currentPage} of ${total}`;
+        document.getElementById("details-prev-page").disabled = state.details.currentPage <= 1;
+        document.getElementById("details-next-page").disabled = state.details.currentPage >= total;
+
+        if (state.details.previewMode === "pdf") {
+          window.setPreviewMode("pdf");
+          return;
+        }
+
+        const pageObj = pages.find((p) => Number(p.page_number) === state.details.currentPage) || pages[state.details.currentPage - 1];
+        const sheet = document.getElementById("details-sheet-body");
+        if (!pageObj || !pageObj.text) {
+          sheet.innerHTML = `<div class="text-center py-8 text-on-surface-variant dark:text-slate-400">No text extracted for this page. Switch to <strong>Raw PDF</strong> above to view the original document.</div>`;
+          return;
+        }
+        sheet.innerHTML = pageObj.text
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean)
+          .map((l) => `<p class="text-on-surface dark:text-slate-200 leading-relaxed">${escapeHtml(l)}</p>`)
+          .join("");
+      }
+
+      async function generateDetailsSummary(docName, forceRefresh, token) {
+        const summaryEl = document.getElementById("details-ai-summary");
+        const cache = loadJson(STORAGE_KEYS.DOC_SUMMARIES, {});
+        if (!forceRefresh && cache[docName]) {
+          summaryEl.innerHTML = formatAnswerWithInlineCitations(cache[docName], [], "det");
+          return;
+        }
+
+        summaryEl.innerHTML = `<span class="text-on-surface-variant dark:text-slate-400">Generating grounded explanation from ${escapeHtml(docName)}...</span>`;
+        const prevActive = state.activeDoc;
+        try {
+          const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              question: `Provide a concise, plain-language summary of the key findings, impression, and recommendations in ${docName}.`,
+              conversation_history: [],
+              top_k: 6,
+              active_document: docName
+            })
+          });
+          const data = await res.json();
+          if (prevActive !== docName) {
+            fetch("/api/documents/select", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ document_name: prevActive || null })
+            }).catch(() => {});
+          }
+          if (token !== state.details.token || state.details.docName !== docName) return;
+
+          if (res.ok && data.status === "success" && data.answer) {
+            cache[docName] = data.answer;
+            saveJson(STORAGE_KEYS.DOC_SUMMARIES, cache);
+            summaryEl.innerHTML = formatAnswerWithInlineCitations(data.answer, data.sources || [], "det");
+          } else {
+            summaryEl.textContent = (state.details.extractedText || "").slice(0, 400) || "Click 'Ask AI About Report' to explore this document.";
+          }
+        } catch {
+          if (token !== state.details.token || state.details.docName !== docName) return;
+          summaryEl.textContent = (state.details.extractedText || "").slice(0, 400) || "Unable to generate AI summary right now.";
+        }
+      }
+
+      async function openReportDetails(docName) {
+        if (!docName) return;
+        const myToken = ++state.details.token;
+        const rec = state.documents.find((d) => d.document_name === docName) || {
+          document_name: docName,
+          document_type: "Medical Report",
+          total_pages: 1,
+          status: "ready"
+        };
+
+        state.details = {
+          docName,
+          record: rec,
+          pages: [],
+          extractedText: "",
+          currentPage: 1,
+          previewMode: "sheet",
+          token: myToken
+        };
+
+        window.setView("details");
+        document.getElementById("details-doc-name").textContent = docName;
+        document.getElementById("details-type-badge").textContent = rec.document_type || "Medical Report";
+        document.getElementById("details-status-badge").textContent = rec.status === "ready" ? "Ready" : (rec.status || "Ready");
+        document.getElementById("details-meta-sub").textContent = `${rec.total_pages || 1} pages · ${rec.chunk_count || 0} indexed chunks${rec.updated_at ? " · Updated " + formatDate(rec.updated_at) : ""}`;
+
+        const pdfUrl = `/api/documents/${encodeURIComponent(docName)}/pdf`;
+        document.getElementById("details-download-link").href = pdfUrl;
+        document.getElementById("details-reingest-btn").onclick = () => reingestReport(docName);
+        document.getElementById("details-ask-btn").onclick = async () => {
+          await window.selectDocumentScope(docName);
+          window.setView("chat");
+          renderChatThread();
+          els.chatInput.focus();
+        };
+        document.getElementById("details-refresh-summary-btn").onclick = () => generateDetailsSummary(docName, true, myToken);
+
+        window.setPreviewMode("sheet");
+        document.getElementById("details-sheet-body").innerHTML = `<div class="py-8 text-center text-on-surface-variant">Loading report content...</div>`;
+
+        try {
+          const res = await fetch(`/api/documents/${encodeURIComponent(docName)}/details`);
+          if (myToken !== state.details.token) return;
+          if (res.ok) {
+            const data = await res.json();
+            state.details.record = data.record || rec;
+            state.details.pages = data.pages || [];
+            state.details.extractedText = data.extracted_text || "";
+          }
+        } catch {
+          // Fallback to metadata only
+        }
+
+        if (myToken !== state.details.token) return;
+        document.getElementById("details-raw-text").textContent = state.details.extractedText || "No extracted text available.";
+
+        const findings = extractFindings(state.details.extractedText);
+        document.getElementById("details-findings-count").textContent = `${findings.length} ${findings.length === 1 ? "item" : "items"}`;
+        const findingsEl = document.getElementById("details-findings-list");
+        findingsEl.innerHTML = findings.length
+          ? findings.map((item) => `
+              <div class="py-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface truncate">${escapeHtml(item.title)}</div>
+                  <div class="font-label-sm text-label-sm text-on-surface-variant dark:text-slate-400">${escapeHtml(item.subtitle)}</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-label-lg text-label-lg text-on-surface dark:text-inverse-on-surface">${escapeHtml(item.value)}</span>
+                  <span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm ${item.badgeClass}">${escapeHtml(item.badgeText)}</span>
+                </div>
+              </div>
+            `).join("")
+          : `<div class="py-4 text-body-sm text-on-surface-variant dark:text-slate-400">No structured lab rows detected. Use AI Summary or Ask AI to explore narrative findings.</div>`;
+
+        renderDetailsPage();
+        generateDetailsSummary(docName, false, myToken);
+      }
+
+      // ======================== EVENT WIRING & INIT ========================
+      function wireEvents() {
+        els.browseBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          window.triggerFilePicker();
+        });
+        els.dropZone.addEventListener("click", window.triggerFilePicker);
+        els.sidebarUploadBtn.addEventListener("click", window.openUploadView);
+        els.topbarUploadBtn.addEventListener("click", window.openUploadView);
+
+        els.fileInput.addEventListener("change", (e) => {
+          const files = Array.from(e.target.files || []);
+          if (files.length) uploadFile(files[0]);
+          els.fileInput.value = "";
+        });
+
+        els.dropZone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          els.dropZone.classList.add("border-primary-container", "bg-surface-container-low");
+        });
+        els.dropZone.addEventListener("dragleave", () => {
+          els.dropZone.classList.remove("border-primary-container", "bg-surface-container-low");
+        });
+        els.dropZone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          els.dropZone.classList.remove("border-primary-container", "bg-surface-container-low");
+          const files = Array.from(e.dataTransfer.files || []);
+          if (files.length) uploadFile(files[0]);
+        });
+
+        els.newChatBtn.addEventListener("click", startNewChat);
+
+        els.chatForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          const text = els.chatInput.value.trim();
+          if (!text) return;
+          els.chatInput.value = "";
+          submitQuestionText(text);
+        });
+
+        els.chatMessages.addEventListener("click", function (e) {
+          const chip = e.target.closest(".suggested-chip");
+          if (chip) {
+            submitQuestionText(chip.textContent.trim());
+          }
+        });
+
+        els.reportsList.addEventListener("click", (e) => {
+          const actionEl = e.target.closest("[data-doc-action]");
+          if (!actionEl) return;
+          e.stopPropagation();
+          const action = actionEl.dataset.docAction;
+          const docName = actionEl.dataset.doc || "";
+          if (action === "focus") {
+            const nextDoc = state.activeDoc === docName ? "" : docName;
+            window.selectDocumentScope(nextDoc);
+          } else if (action === "details") {
+            openReportDetails(docName);
+          } else if (action === "remove") {
+            deleteReport(docName);
+          }
+        });
+
+        els.recentChatsList.addEventListener("click", (e) => {
+          const delBtn = e.target.closest("button[data-delete-chat]");
+          if (delBtn) {
+            const id = delBtn.dataset.deleteChat;
+            state.chats = state.chats.filter((c) => c.id !== id);
+            if (state.activeChatId === id) {
+              state.activeChatId = null;
+            }
+            persistChats();
+            renderRecentChats();
+            renderChatThread();
+            return;
+          }
+          const chatBtn = e.target.closest("button[data-chat-id]");
+          if (chatBtn) {
+            state.activeChatId = chatBtn.dataset.chatId;
+            saveJson(STORAGE_KEYS.ACTIVE_CHAT, state.activeChatId);
+            window.setView("chat");
+            renderChatThread();
+            renderRecentChats();
+          }
+        });
+
+        document.getElementById("details-prev-page").addEventListener("click", () => {
+          if (state.details.currentPage > 1) {
+            state.details.currentPage -= 1;
+            renderDetailsPage();
+          }
+        });
+        document.getElementById("details-next-page").addEventListener("click", () => {
+          const total = Math.max(1, state.details.pages.length || (state.details.record && state.details.record.total_pages) || 1);
+          if (state.details.currentPage < total) {
+            state.details.currentPage += 1;
+            renderDetailsPage();
+          }
+        });
+      }
+
+      function init() {
+        applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || "light");
+        renderProfile();
+        const settings = getSettings();
+        if (els.replaceCheckbox) els.replaceCheckbox.checked = !!settings.defaultReplace;
+
+        state.chats = loadJson(STORAGE_KEYS.CHATS, []);
+        state.activeChatId = loadJson(STORAGE_KEYS.ACTIVE_CHAT, null);
+        renderRecentChats();
+        renderChatThread();
+
+        wireEvents();
+        loadDocuments(true);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
