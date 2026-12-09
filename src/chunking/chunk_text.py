@@ -1,5 +1,6 @@
 
 import re
+from pathlib import Path
 
 
 SECTION_PATTERNS = [
@@ -167,6 +168,9 @@ def chunk_document(
 
     document_name = document.get("document_name", "unknown")
     document_type = document.get("document_type", "Unknown")
+    file_extension = document.get("file_extension") or Path(document_name).suffix.lower()
+    file_type = document.get("file_type") or file_extension.lstrip(".") or "unknown"
+    document_id = document.get("document_id")
 
     chunk_counter = 0
 
@@ -184,13 +188,19 @@ def chunk_document(
 
         for chunk in page_chunks:
 
-            chunks.append({
+            chunk_record = {
                 "chunk_id": chunk_counter,
                 "document_name": document_name,
                 "document_type": document_type,
+                "file_type": file_type,
+                "file_extension": file_extension,
                 "page_number": page_number,
                 "text": chunk
-            })
+            }
+            if document_id:
+                chunk_record["document_id"] = document_id
+
+            chunks.append(chunk_record)
 
             chunk_counter += 1
 

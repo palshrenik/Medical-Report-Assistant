@@ -123,6 +123,23 @@ class TestLlmGroqFallback(unittest.TestCase):
 
         self.assertEqual(text, "Findings: Normal chest radiograph.")
 
+    def test_vision_ocr_tries_secondary_gemini_when_primary_in_cooldown(self):
+        mock_response = MagicMock()
+        mock_response.text = "HAEMOGLOBIN | 11.7 | gm/dl | 12.0-15.0"
+        mock_gemini = MagicMock()
+        mock_gemini.models.generate_content.return_value = mock_response
+
+        llm_client._record_model_failure(llm_client.PRIMARY_PROVIDER, llm_client.PRIMARY_MODEL, 30)
+        with (
+            patch.dict(os.environ, {"GEMINI_API_KEY": "test-gemini-key"}),
+            patch.object(llm_client, "get_gemini_client", return_value=mock_gemini),
+        ):
+            text = llm_client.extract_text_from_image_bytes(b"fake-jpeg-bytes", mime_type="image/jpeg")
+
+        self.assertEqual(text, "HAEMOGLOBIN | 11.7 | gm/dl | 12.0-15.0")
+        call_kwargs = mock_gemini.models.generate_content.call_args.kwargs
+        self.assertEqual(call_kwargs["model"], llm_client.GEMINI_SECONDARY_MODEL)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -24,6 +24,7 @@ GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 PRIMARY_COOLDOWN_SECONDS = 300
 RATE_LIMIT_COOLDOWN_SECONDS = 30
 REQUEST_TIMEOUT_SECONDS = 15.0
+OCR_TIMEOUT_SECONDS = 35.0
 API_UNAVAILABLE_MESSAGE = (
     "Sorry, both AI models are currently unavailable. "
     "Please try again later."
@@ -196,6 +197,21 @@ def generate_with_model(prompt, model_name):
     return generate_with_groq(prompt, model_name=model_name)
 
 
+def _classify_gemini_cooldown(err_str):
+    """Return 300s cooldown for daily quota/auth errors and 30s for transient spikes/timeouts."""
+    lower = err_str.lower()
+    if (
+        "perday" in lower
+        or "per day" in lower
+        or "api_key_invalid" in lower
+        or "api key not valid" in lower
+        or "401" in lower
+        or "403" in lower
+    ):
+        return PRIMARY_COOLDOWN_SECONDS
+    return RATE_LIMIT_COOLDOWN_SECONDS
+
+
 def generate_response(prompt):
     """Try primary Gemini model and fall back to Groq on failure or missing Gemini key."""
     providers_to_try = _get_provider_order()
@@ -212,16 +228,10 @@ def generate_response(prompt):
         except Exception as error:
             print(f"{label.capitalize()} model ({provider}/{model_name}) failed: {error}")
             err_str = str(error)
-            if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str or "Too Many Requests" in err_str:
-                is_daily_quota = "PerDay" in err_str or "per day" in err_str.lower()
-                cooldown = (
-                    PRIMARY_COOLDOWN_SECONDS
-                    if (provider == PRIMARY_PROVIDER and is_daily_quota)
-                    else RATE_LIMIT_COOLDOWN_SECONDS
-                )
-                _record_model_failure(provider, model_name, cooldown)
-            elif provider == PRIMARY_PROVIDER:
-                _record_model_failure(provider, model_name, PRIMARY_COOLDOWN_SECONDS)
+            if provider == PRIMARY_PROVIDER:
+                _record_model_failure(provider, model_name, _classify_gemini_cooldown(err_str))
+            elif "429" in err_str or "RESOURCE_EXHAUSTED" in err_str or "Too Many Requests" in err_str:
+                _record_model_failure(provider, model_name, RATE_LIMIT_COOLDOWN_SECONDS)
 
     return API_UNAVAILABLE_MESSAGE
 
@@ -246,11 +256,6 @@ def extract_text_from_image_bytes(image_bytes, mime_type="image/png"):
     if not image_bytes:
         return None
 
-    with _cooldown_lock:
-        in_cooldown = time.monotonic() < _primary_cooldown_until
-    if in_cooldown:
-        return None
-
     try:
         client = get_gemini_client()
     except ValueError as config_error:
@@ -260,6 +265,9 @@ def extract_text_from_image_bytes(image_bytes, mime_type="image/png"):
     image_part = types.Part.from_bytes(
         data=image_bytes,
         mime_type=mime_type,
+    )
+    ocr_config = types.GenerateContentConfig(
+        http_options=types.HttpOptions(timeout=int(OCR_TIMEOUT_SECONDS * 1000))
     )
 
     for gemini_model in (PRIMARY_MODEL, GEMINI_SECONDARY_MODEL):
@@ -274,11 +282,12 @@ def extract_text_from_image_bytes(image_bytes, mime_type="image/png"):
             response = client.models.generate_content(
                 model=gemini_model,
                 contents=[OCR_TRANSCRIPTION_PROMPT, image_part],
+                config=ocr_config,
             )
             return (response.text or "").strip()
         except Exception as error:
             print(f"Gemini Vision OCR failed on {gemini_model}: {error}")
-            _record_model_failure(PRIMARY_PROVIDER, gemini_model, PRIMARY_COOLDOWN_SECONDS)
+            _record_model_failure(PRIMARY_PROVIDER, gemini_model, _classify_gemini_cooldown(str(error)))
 
     return None
 

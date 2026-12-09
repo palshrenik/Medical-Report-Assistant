@@ -2,6 +2,7 @@ import base64
 import json
 import os
 import threading
+from io import BytesIO
 from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import unquote
@@ -10,8 +11,14 @@ import uvicorn
 from fastapi import FastAPI, Query, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
+from PIL import Image, ImageSequence
 from pydantic import BaseModel, Field, StrictStr
 
+from src.document_processing.dicom_extractor import render_dicom_preview_png
+from src.document_processing.format_detector import (
+    SUPPORTED_EXTENSIONS,
+    is_supported_extension,
+)
 from src.generation.rag_pipeline import answer_question
 from src.ingestion.document_manager import (
     MAX_UPLOAD_BYTES,
@@ -20,7 +27,8 @@ from src.ingestion.document_manager import (
     get_document_details,
     list_managed_documents,
     reingest_document,
-    upload_and_ingest_pdf,
+    upload_and_ingest_document,
+    validate_existing_document_filename,
     validate_existing_pdf_filename,
 )
 from src.retrieval.document_context import (
@@ -37,7 +45,7 @@ STATE_LOCK = threading.RLock()
 app = FastAPI(
     title="Medical Report Assistant",
     description="Educational medical-report RAG assistant with citations.",
-    version="1.0.0",
+    version="2.0.0",
 )
 
 
@@ -109,16 +117,21 @@ def serve_index():
 @app.get("/health")
 def health_check():
     with STATE_LOCK:
-        pdf_count = (
-            len(list(REPORTS_FOLDER.glob("*.pdf")))
+        docs_count = (
+            sum(
+                1
+                for f in REPORTS_FOLDER.iterdir()
+                if f.is_file() and is_supported_extension(f.name)
+            )
             if REPORTS_FOLDER.exists()
             else 0
         )
         chunk_count = count_chunks()
     return {
         "status": "ok",
-        "documents_count": pdf_count,
+        "documents_count": docs_count,
         "chunks_count": chunk_count,
+        "supported_extensions": sorted(SUPPORTED_EXTENSIONS.keys()),
     }
 
 
@@ -134,6 +147,7 @@ def get_documents():
     return {
         "documents": documents,
         "active_document": active_document,
+        "supported_extensions": sorted(SUPPORTED_EXTENSIONS.keys()),
     }
 
 
@@ -150,28 +164,31 @@ async def upload_document(
 
     if "multipart/form-data" in content_type:
         form = await request.form()
-        uploaded = form.get("file")
-        if uploaded is None or not hasattr(uploaded, "read"):
-            return JSONResponse(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                content={"status": "invalid_file", "message": "Missing 'file' upload field."},
-            )
-        target_filename = target_filename or getattr(uploaded, "filename", "") or ""
-        replace_form = form.get("replace")
-        if isinstance(replace_form, str):
-            replace_flag = replace_form.lower() == "true"
-        file_bytes = await uploaded.read()
-        if len(file_bytes) > MAX_UPLOAD_BYTES:
-            return JSONResponse(
-                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                content={"status": "invalid_file", "message": "Uploaded file exceeds the 25 MB size limit."},
-            )
+        try:
+            uploaded = form.get("file")
+            if uploaded is None or not hasattr(uploaded, "read"):
+                return JSONResponse(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    content={"status": "invalid_file", "message": "Missing 'file' upload field."},
+                )
+            target_filename = target_filename or getattr(uploaded, "filename", "") or ""
+            replace_form = form.get("replace")
+            if isinstance(replace_form, str):
+                replace_flag = replace_form.lower() == "true"
+            file_bytes = await uploaded.read()
+            if len(file_bytes) > MAX_UPLOAD_BYTES:
+                return JSONResponse(
+                    status_code=status.HTTP_413_CONTENT_TOO_LARGE,
+                    content={"status": "invalid_file", "message": "Uploaded file exceeds the 25 MB size limit."},
+                )
+        finally:
+            await form.close()
 
     elif "application/json" in content_type:
         raw_body = await request.body()
         if len(raw_body) > MAX_UPLOAD_BYTES * 2:
             return JSONResponse(
-                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                status_code=status.HTTP_413_CONTENT_TOO_LARGE,
                 content={"status": "invalid_file", "message": "Request body exceeds maximum size."},
             )
         try:
@@ -200,7 +217,7 @@ async def upload_document(
             try:
                 if int(content_length_raw) > MAX_UPLOAD_BYTES:
                     return JSONResponse(
-                        status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                        status_code=status.HTTP_413_CONTENT_TOO_LARGE,
                         content={"status": "invalid_file", "message": "Uploaded file exceeds the 25 MB size limit."},
                     )
             except ValueError:
@@ -212,12 +229,12 @@ async def upload_document(
         file_bytes = await request.body()
         if len(file_bytes) > MAX_UPLOAD_BYTES:
             return JSONResponse(
-                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+                status_code=status.HTTP_413_CONTENT_TOO_LARGE,
                 content={"status": "invalid_file", "message": "Uploaded file exceeds the 25 MB size limit."},
             )
 
     with STATE_LOCK:
-        result = upload_and_ingest_pdf(
+        result = upload_and_ingest_document(
             filename=target_filename,
             file_bytes=file_bytes,
             replace_existing=replace_flag,
@@ -336,6 +353,121 @@ def get_document_pdf(document_name: str):
         content=pdf_path.read_bytes(),
         media_type="application/pdf",
         headers={"Content-Disposition": f'inline; filename="{safe_name}"'},
+    )
+
+
+@app.get("/api/documents/{document_name:path}/file")
+def get_document_file(document_name: str):
+    """Serve any supported raw document safely for viewing (PDF/images) or download."""
+    if "/" in document_name or "\\" in document_name:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content={"error": "Invalid document path."},
+        )
+
+    try:
+        safe_name = validate_existing_document_filename(document_name)
+    except ValueError as error:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content={"error": str(error)},
+        )
+
+    file_path = REPORTS_FOLDER / safe_name
+    if not file_path.exists():
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content={"error": "Document file not found."},
+        )
+
+    ext = file_path.suffix.lower()
+    if ext == ".pdf":
+        return Response(
+            content=file_path.read_bytes(),
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'inline; filename="{safe_name}"'},
+        )
+    if ext in (".jpg", ".jpeg"):
+        return Response(
+            content=file_path.read_bytes(),
+            media_type="image/jpeg",
+            headers={"Content-Disposition": f'inline; filename="{safe_name}"'},
+        )
+    if ext == ".png":
+        return Response(
+            content=file_path.read_bytes(),
+            media_type="image/png",
+            headers={"Content-Disposition": f'inline; filename="{safe_name}"'},
+        )
+
+    # Serve HTML/XML/JSON/HL7/TXT/DOCX/DOC/TIFF/DICOM as downloads with safe MIME types
+    return Response(
+        content=file_path.read_bytes(),
+        media_type="application/octet-stream",
+        headers={"Content-Disposition": f'attachment; filename="{safe_name}"'},
+    )
+
+
+@app.get("/api/documents/{document_name:path}/preview")
+def get_document_image_preview(document_name: str, page: int = Query(default=1, ge=1)):
+    """Render a browser-friendly PNG/JPEG preview for images, multi-page TIFFs, and DICOMs."""
+    if "/" in document_name or "\\" in document_name:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content={"error": "Invalid document path."},
+        )
+
+    try:
+        safe_name = validate_existing_document_filename(document_name)
+    except ValueError as error:
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content={"error": str(error)},
+        )
+
+    file_path = REPORTS_FOLDER / safe_name
+    if not file_path.exists():
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content={"error": "Document file not found."},
+        )
+
+    ext = file_path.suffix.lower()
+    if ext in (".jpg", ".jpeg"):
+        return Response(content=file_path.read_bytes(), media_type="image/jpeg")
+    if ext == ".png":
+        return Response(content=file_path.read_bytes(), media_type="image/png")
+    if ext in (".tiff", ".tif"):
+        try:
+            with Image.open(file_path) as img:
+                frames = list(ImageSequence.Iterator(img))
+                idx = min(max(page - 1, 0), len(frames) - 1)
+                buf = BytesIO()
+                frames[idx].convert("RGB").save(buf, format="PNG")
+                return Response(content=buf.getvalue(), media_type="image/png")
+        except Exception as error:
+            return JSONResponse(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                content={"error": f"Unable to render TIFF preview: {error}"},
+            )
+    if ext == ".dcm":
+        try:
+            png_bytes = render_dicom_preview_png(file_path)
+            if not png_bytes:
+                return JSONResponse(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    content={"error": "This DICOM file contains metadata only (no pixel image data)."},
+                )
+            return Response(content=png_bytes, media_type="image/png")
+        except Exception as error:
+            return JSONResponse(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                content={"error": f"Unable to render DICOM preview: {error}"},
+            )
+
+    return JSONResponse(
+        status_code=status.HTTP_400_BAD_REQUEST,
+        content={"error": "Image preview is only available for image and DICOM files."},
     )
 
 

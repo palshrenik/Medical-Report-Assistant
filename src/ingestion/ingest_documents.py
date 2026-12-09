@@ -1,9 +1,11 @@
+import hashlib
 import json
 from pathlib import Path
 
 from sentence_transformers import SentenceTransformer
 
-from src.document_processing.pdf_extractor import extract_pdf
+from src.document_processing.extractor import extract_document
+from src.document_processing.format_detector import is_supported_extension
 from src.chunking.chunk_text import chunk_document
 from src.vector_store.qdrant_store import delete_document_chunks, upsert_chunks
 
@@ -32,37 +34,49 @@ print("Loading embedding model...")
 model = SentenceTransformer(MODEL_NAME)
 
 
+def _artifact_stem(doc_name):
+    path = Path(doc_name)
+    ext = path.suffix.lower()
+    if ext == ".pdf":
+        return path.stem
+    return f"{path.stem}_{ext.lstrip('.') or 'file'}"
+
+
 # --------------------------------------------------
 # PROCESS ONE DOCUMENT
 # --------------------------------------------------
 
-def ingest_document(pdf_path):
+def ingest_document(file_path):
 
-    pdf_path = Path(pdf_path)
+    file_path = Path(file_path)
+    stem_key = _artifact_stem(file_path.name)
 
     print("\n" + "=" * 60)
-    print(f"PROCESSING: {pdf_path.name}")
+    print(f"PROCESSING: {file_path.name}")
     print("=" * 60)
 
-    # Step 1: Extract and clean PDF text
+    # Step 1: Extract and clean document text
     print("\n[1/5] Extracting text...")
 
-    document = extract_pdf(pdf_path)
+    document = extract_document(file_path)
+    file_hash = hashlib.sha256(file_path.read_bytes()).hexdigest()
+    document["document_id"] = file_hash[:16]
 
+    print(f"File format: {document.get('file_type', 'unknown')}")
     print(f"Document type: {document['document_type']}")
     print(f"Pages: {document['total_pages']}")
 
     if not document["has_extractable_text"]:
 
         print("No extractable text found.")
-        print("This PDF may require OCR.")
+        print("This document may be blank or require OCR.")
         return 0
 
     # Step 2: Save processed document
     PROCESSED_FOLDER.mkdir(parents=True, exist_ok=True)
 
     processed_path = (
-        PROCESSED_FOLDER / f"{pdf_path.stem}.json"
+        PROCESSED_FOLDER / f"{stem_key}.json"
     )
 
     with open(processed_path, "w", encoding="utf-8") as file:
@@ -86,7 +100,7 @@ def ingest_document(pdf_path):
     CHUNKS_FOLDER.mkdir(parents=True, exist_ok=True)
 
     chunks_path = (
-        CHUNKS_FOLDER / f"{pdf_path.stem}_chunks.json"
+        CHUNKS_FOLDER / f"{stem_key}_chunks.json"
     )
 
     with open(chunks_path, "w", encoding="utf-8") as file:
@@ -125,7 +139,7 @@ def ingest_document(pdf_path):
     EMBEDDINGS_FOLDER.mkdir(parents=True, exist_ok=True)
 
     embeddings_path = (
-        EMBEDDINGS_FOLDER / f"{pdf_path.stem}_chunks.json"
+        EMBEDDINGS_FOLDER / f"{stem_key}_chunks.json"
     )
 
     with open(embeddings_path, "w", encoding="utf-8") as file:
@@ -141,7 +155,7 @@ def ingest_document(pdf_path):
     print("\n[4/5] Updating vector database...")
 
     # Remove previous vectors belonging to this document
-    delete_document_chunks(pdf_path.name)
+    delete_document_chunks(file_path.name)
 
     upsert_chunks(chunks)
 
@@ -153,17 +167,18 @@ def ingest_document(pdf_path):
     print("DOCUMENT INGESTION SUCCESSFUL")
     print("=" * 60)
 
-    print(f"Document: {pdf_path.name}")
+    print(f"Document: {file_path.name}")
+    print(f"Format: {document.get('file_type', 'unknown')}")
     print(f"Type: {document['document_type']}")
     print(f"Pages: {document['total_pages']}")
     print(f"Chunks: {len(chunks)}")
-    print(f"Vector database: Updated")
+    print("Vector database: Updated")
 
     return len(chunks)
 
 
 # --------------------------------------------------
-# PROCESS ALL PDF DOCUMENTS
+# PROCESS ALL SUPPORTED DOCUMENTS
 # --------------------------------------------------
 
 def ingest_all_documents():
@@ -173,13 +188,17 @@ def ingest_all_documents():
         exist_ok=True
     )
 
-    pdf_files = sorted(
-        REPORTS_FOLDER.glob("*.pdf")
+    report_files = sorted(
+        (
+            f for f in REPORTS_FOLDER.iterdir()
+            if f.is_file() and is_supported_extension(f.name)
+        ),
+        key=lambda p: p.name.lower(),
     )
 
-    if not pdf_files:
+    if not report_files:
 
-        print("No PDF documents found.")
+        print("No supported medical documents found.")
 
         return
 
@@ -187,17 +206,17 @@ def ingest_all_documents():
     print("MEDICAL DOCUMENT INGESTION PIPELINE")
     print("=" * 60)
 
-    print(f"Found {len(pdf_files)} PDF documents.")
+    print(f"Found {len(report_files)} supported documents.")
 
     total_chunks = 0
     successful_documents = 0
 
-    for pdf_path in pdf_files:
+    for doc_path in report_files:
 
         try:
 
             chunks_processed = ingest_document(
-                pdf_path
+                doc_path
             )
 
             if chunks_processed > 0:
@@ -208,14 +227,14 @@ def ingest_all_documents():
         except Exception as error:
 
             print("\nERROR PROCESSING DOCUMENT")
-            print(f"Document: {pdf_path.name}")
+            print(f"Document: {doc_path.name}")
             print(f"Error: {error}")
 
     print("\n" + "=" * 60)
     print("INGESTION SUMMARY")
     print("=" * 60)
 
-    print(f"Documents found: {len(pdf_files)}")
+    print(f"Documents found: {len(report_files)}")
     print(f"Successfully processed: {successful_documents}")
     print(f"Total chunks stored: {total_chunks}")
 

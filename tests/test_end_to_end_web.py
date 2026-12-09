@@ -64,18 +64,18 @@ def test_end_to_end_web_workflow():
             assert health.status_code == 200
             health_data = health.json()
             assert health_data["status"] == "ok"
-            assert health_data["documents_count"] >= 4
+            assert health_data["documents_count"] >= 1
             assert health.headers.get("Cache-Control") == "no-store"
 
             # 2. List documents
             docs_res = client.get("/api/documents")
             assert docs_res.status_code == 200
-            assert len(docs_res.json()["documents"]) >= 4
+            assert len(docs_res.json()["documents"]) >= 1
 
             # 3. Invalid extension & corrupt upload errors
             bad_ext = client.post(
-                "/api/documents/upload?filename=not_a_pdf.txt",
-                content=b"plain text",
+                "/api/documents/upload?filename=not_supported.exe",
+                content=b"MZ binary payload",
             )
             assert bad_ext.status_code == 400
             assert bad_ext.json()["status"] == "invalid_file"

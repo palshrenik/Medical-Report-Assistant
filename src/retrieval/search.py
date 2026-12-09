@@ -125,6 +125,10 @@ def is_report_related_query(query, active_document=None):
         r"\bdischarge summary\b",
         r"\badmission summary\b",
         r"\bprescription\b",
+        r"\bdicom\b",
+        r"\bhl7\b",
+        r"\bfhir\b",
+        r"\bcda\b",
     ]
 
     if any(re.search(pattern, query) for pattern in document_patterns):

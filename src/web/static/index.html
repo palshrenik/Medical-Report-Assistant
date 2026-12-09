@@ -256,7 +256,7 @@
     </header>
 
     <!-- Hidden shared file input -->
-    <input accept=".pdf,application/pdf" class="hidden" id="pdf-file-input" type="file" />
+    <input accept=".pdf,.jpg,.jpeg,.png,.tiff,.tif,.docx,.doc,.html,.txt,.dcm,.xml,.hl7,.json" class="hidden" id="pdf-file-input" multiple type="file" />
 
     <!-- ==================== VIEW 1: CHAT CONVERSATION (SCREEN 2 DESIGN) ==================== -->
     <section id="view-chat" class="view-panel active flex-1 flex-col min-h-0">
@@ -270,7 +270,7 @@
       <footer class="px-4 sm:px-space-lg pb-space-md pt-2 bg-surface-container-lowest dark:bg-slate-950 shrink-0">
         <div class="max-w-[780px] mx-auto">
           <form class="flex items-center gap-2 bg-surface-container-lowest dark:bg-slate-900 border border-outline-variant dark:border-slate-700 focus-within:border-primary-container focus-within:ring-2 focus-within:ring-primary-fixed dark:focus-within:ring-primary/25 rounded-xl px-3 py-2 composer-shadow transition-all duration-150" id="chat-form">
-            <button aria-label="Upload or attach medical report" onclick="openUploadView()" class="p-2 rounded-lg text-on-surface-variant dark:text-slate-300 hover:bg-surface-container-low dark:hover:bg-slate-800 hover:text-primary transition-colors duration-150 shrink-0" title="Upload PDF report" type="button">
+            <button aria-label="Upload or attach medical report" onclick="openUploadView()" class="p-2 rounded-lg text-on-surface-variant dark:text-slate-300 hover:bg-surface-container-low dark:hover:bg-slate-800 hover:text-primary transition-colors duration-150 shrink-0" title="Upload medical reports" type="button">
               <span class="material-symbols-outlined text-[20px]">attach_file</span>
             </button>
             <input autocomplete="off" class="flex-1 min-w-0 bg-transparent border-none focus:ring-0 font-body-md text-body-md text-on-surface dark:text-inverse-on-surface placeholder:text-on-surface-variant dark:placeholder:text-slate-400 py-1.5" id="chat-input" placeholder="Ask anything about your medical report..." type="text" />
@@ -299,27 +299,34 @@
             Understand Your Medical Reports with AI
           </h2>
           <p class="font-body-lg text-body-lg text-on-surface-variant dark:text-slate-300 mb-space-lg max-w-lg">
-            Upload your medical report and ask anything about it.
+            Upload one or more medical reports and ask anything about them.
           </p>
-          <!-- Drag-and-Drop PDF Upload Area -->
-          <div class="w-full rounded-xl border-2 border-dashed border-outline-variant dark:border-slate-600 hover:border-primary-container bg-surface-container-low/50 dark:bg-slate-900/60 hover:bg-surface-container-low dark:hover:bg-slate-800/70 transition-colors duration-150 p-10 sm:p-12 flex flex-col items-center justify-center ambient-shadow cursor-pointer" id="drop-zone">
+          <!-- Drag-and-Drop Multi-Format Upload Area -->
+          <div class="w-full rounded-xl border-2 border-dashed border-outline-variant dark:border-slate-600 hover:border-primary-container bg-surface-container-low/50 dark:bg-slate-900/60 hover:bg-surface-container-low dark:hover:bg-slate-800/70 transition-colors duration-150 p-8 sm:p-10 flex flex-col items-center justify-center ambient-shadow cursor-pointer" id="drop-zone">
             <div class="w-14 h-14 rounded-full bg-primary-fixed dark:bg-primary/25 text-primary dark:text-inverse-primary flex items-center justify-center mb-space-md">
               <span class="material-symbols-outlined text-[28px]">cloud_upload</span>
             </div>
             <p class="font-title-md text-title-md text-on-surface dark:text-inverse-on-surface mb-1">
-              Drag and drop your PDF here
+              Drag and drop your medical reports here
             </p>
             <p class="font-body-sm text-body-sm text-on-surface-variant dark:text-slate-400 mb-space-lg">
-              or select a file from your computer
+              or select one or multiple files from your computer
             </p>
             <button class="inline-flex items-center gap-space-sm bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg px-5 py-2.5 rounded-lg transition-colors duration-150" id="browse-files-btn" type="button">
               <span class="material-symbols-outlined text-[18px]">folder_open</span>
               <span>Browse Files</span>
             </button>
-            <div class="flex flex-wrap items-center justify-center gap-4 mt-space-md">
-              <p class="font-label-md text-label-md text-on-surface-variant dark:text-slate-400">
-                Supported format: PDF (max 25 MB)
-              </p>
+            <div class="flex flex-col items-center justify-center gap-3 mt-space-md w-full">
+              <div class="font-label-sm text-label-sm text-on-surface-variant dark:text-slate-400 leading-relaxed max-w-xl">
+                <span class="font-medium text-on-surface dark:text-slate-300">Supported formats (max 25 MB each):</span>
+                <span class="inline-block">.pdf</span> &bull;
+                <span class="inline-block">.jpg, .jpeg, .png</span> &bull;
+                <span class="inline-block">.tiff, .tif</span> &bull;
+                <span class="inline-block">.docx, .doc</span> &bull;
+                <span class="inline-block">.html, .txt</span> &bull;
+                <span class="inline-block">.dcm (DICOM)</span> &bull;
+                <span class="inline-block">.xml, .hl7, FHIR .json/.xml</span>
+              </div>
               <label class="inline-flex items-center gap-1.5 font-label-md text-label-md text-on-surface-variant dark:text-slate-300 cursor-pointer" onclick="event.stopPropagation()">
                 <input id="replace-existing-checkbox" type="checkbox" class="rounded border-outline-variant text-primary focus:ring-primary h-3.5 w-3.5" />
                 <span>Replace if filename exists</span>
@@ -327,7 +334,7 @@
             </div>
           </div>
 
-          <!-- Upload Progress Card -->
+          <!-- Upload Progress Card (supports single and multi-file batches) -->
           <div id="upload-status-card" class="hidden w-full mt-4 rounded-xl border border-outline-variant dark:border-slate-700 bg-surface-container-lowest dark:bg-inverse-surface p-4 text-left ambient-shadow space-y-3">
             <div class="flex items-center justify-between gap-3">
               <div class="min-w-0">
@@ -339,6 +346,7 @@
             <div class="w-full h-1.5 rounded-full bg-surface-container dark:bg-slate-800 overflow-hidden">
               <div id="upload-pipeline-bar" class="h-full bg-primary-container rounded-full transition-all duration-300" style="width: 25%"></div>
             </div>
+            <div id="upload-batch-list" class="hidden space-y-2 max-h-48 overflow-y-auto chat-scroll pt-1 border-t border-outline-variant/60 dark:border-slate-700"></div>
             <div id="upload-pipeline-actions" class="hidden flex flex-wrap items-center justify-end gap-2 pt-1">
               <button id="upload-inspect-btn" type="button" class="px-3 py-1.5 rounded-lg border border-outline-variant dark:border-slate-600 text-on-surface dark:text-inverse-on-surface hover:border-primary hover:text-primary font-label-md text-label-md transition-colors">Inspect Report</button>
               <button id="upload-ask-btn" type="button" class="px-3 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md transition-colors">Open in Chat</button>
@@ -381,7 +389,7 @@
             </button>
             <a id="details-download-link" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant dark:border-slate-600 hover:border-primary hover:text-primary font-label-md text-label-md transition-colors">
               <span class="material-symbols-outlined text-[16px]">open_in_new</span>
-              <span>Open PDF</span>
+              <span id="details-download-label">Open File</span>
             </a>
             <button id="details-ask-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md transition-colors">
               <span class="material-symbols-outlined text-[16px]">auto_awesome</span>
@@ -460,7 +468,7 @@
       <div class="rounded-lg bg-surface-container-low dark:bg-slate-800/80 border border-outline-variant/60 dark:border-slate-700 p-4 space-y-1.5">
         <div class="font-label-lg text-label-lg text-primary dark:text-inverse-primary">Medical Safety Notice &amp; Grounding Policy</div>
         <p class="font-body-sm text-body-sm text-on-surface-variant dark:text-slate-300">
-          MediReport AI is strictly for educational understanding of your uploaded PDF reports. Every claim is verified against retrieved report excerpts with clickable <code class="font-semibold">[Source N]</code> citations. It does not diagnose medical conditions or prescribe treatment. Always consult a qualified healthcare professional.
+          MediReport AI is strictly for educational understanding of your uploaded medical reports (PDF, images, Word, HTML, TXT, DICOM metadata, XML, HL7, and FHIR). Every claim is verified against retrieved report excerpts with clickable <code class="font-semibold">[Source N]</code> citations. It does not diagnose medical conditions or prescribe treatment. Always consult a qualified healthcare professional.
         </p>
       </div>
       <div class="space-y-2 font-body-sm text-body-sm text-on-surface-variant dark:text-slate-300">
@@ -747,7 +755,7 @@
           const res = await fetch("/health");
           const data = await res.json();
           if (modalHealth) {
-            modalHealth.innerHTML = `Status: <strong>${escapeHtml(data.status)}</strong> &bull; PDFs: <strong>${data.documents_count}</strong> &bull; Vector Chunks: <strong>${data.chunks_count}</strong>`;
+            modalHealth.innerHTML = `Status: <strong>${escapeHtml(data.status)}</strong> &bull; Reports: <strong>${data.documents_count}</strong> &bull; Vector Chunks: <strong>${data.chunks_count}</strong>`;
           }
         } catch {
           if (modalHealth) modalHealth.innerHTML = `<span class="text-error">Unable to reach /health endpoint.</span>`;
@@ -791,6 +799,23 @@
         return { text: "Pending", dot: "bg-outline", cls: "text-on-surface-variant bg-surface-container" };
       }
 
+      function getFormatShortLabel(doc) {
+        if (doc && doc.file_type_label) return doc.file_type_label;
+        const name = (doc && doc.document_name) || "";
+        const dot = name.lastIndexOf(".");
+        return dot >= 0 ? name.slice(dot + 1).toUpperCase() : "FILE";
+      }
+
+      function getFormatIcon(doc) {
+        const ft = ((doc && doc.file_type) || "").toLowerCase();
+        if (ft === "image" || ft === "tiff") return "image";
+        if (ft === "dicom") return "radiology";
+        if (ft === "docx" || ft === "doc") return "article";
+        if (ft === "html") return "language";
+        if (ft === "xml" || ft === "fhir_xml" || ft === "cda_xml" || ft === "hl7" || ft === "fhir_json") return "code";
+        return "description";
+      }
+
       function renderReportsList() {
         const docs = state.documents;
         els.reportsCount.textContent = String(docs.length);
@@ -804,6 +829,8 @@
           const isActive = doc.document_name === state.activeDoc;
           const nameEsc = escapeHtml(doc.document_name);
           const badge = getReportStatusBadge(doc.status);
+          const formatLabel = escapeHtml(getFormatShortLabel(doc));
+          const iconName = getFormatIcon(doc);
           const cardClasses = isActive
             ? "bg-surface-container-lowest dark:bg-slate-800 border border-primary-container ambient-shadow"
             : "hover:bg-surface-container dark:hover:bg-slate-800/70 border border-transparent";
@@ -811,14 +838,15 @@
           return `
             <div class="report-item group flex items-start justify-between gap-2 p-2.5 rounded-lg ${cardClasses} cursor-pointer transition-colors duration-150" data-filename="${nameEsc}">
               <div class="flex items-start gap-2.5 min-w-0 flex-1" data-doc-action="focus" data-doc="${nameEsc}">
-                <span class="material-symbols-outlined text-[20px] ${isActive ? "text-primary dark:text-inverse-primary" : "text-on-surface-variant dark:text-slate-400"} shrink-0 mt-0.5">description</span>
+                <span class="material-symbols-outlined text-[20px] ${isActive ? "text-primary dark:text-inverse-primary" : "text-on-surface-variant dark:text-slate-400"} shrink-0 mt-0.5">${iconName}</span>
                 <div class="flex flex-col min-w-0">
                   <span class="font-label-md text-label-md text-on-surface dark:text-inverse-on-surface ${isActive ? "font-semibold" : ""} truncate" title="${nameEsc}">${nameEsc}</span>
-                  <div class="flex items-center gap-1.5 mt-1">
+                  <div class="flex flex-wrap items-center gap-1.5 mt-1">
                     <span class="inline-flex items-center gap-1 font-label-sm text-label-sm ${badge.cls} px-2 py-0.5 rounded-full">
                       <span class="w-1.5 h-1.5 rounded-full ${badge.dot}"></span>
                       ${badge.text}
                     </span>
+                    <span class="inline-flex items-center font-label-sm text-label-sm text-on-surface-variant dark:text-slate-300 bg-surface-container dark:bg-slate-700 px-1.5 py-0.5 rounded">${formatLabel}</span>
                   </div>
                 </div>
               </div>
@@ -866,7 +894,48 @@
         els.fileInput.click();
       };
 
-      function showUploadProgress(filename, sizeBytes, pct, badgeText, badgeKind, detailText, showActions = false) {
+      const ALLOWED_EXTENSIONS = new Set([
+        ".pdf", ".jpg", ".jpeg", ".png", ".tiff", ".tif",
+        ".docx", ".doc", ".html", ".txt", ".dcm", ".xml", ".hl7", ".json"
+      ]);
+      const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+
+      function getFileExt(name) {
+        const idx = String(name || "").lastIndexOf(".");
+        return idx >= 0 ? name.slice(idx).toLowerCase() : "";
+      }
+
+      function renderUploadBatchList(items) {
+        const listEl = document.getElementById("upload-batch-list");
+        if (!listEl) return;
+        if (!items || items.length <= 1) {
+          listEl.classList.add("hidden");
+          listEl.innerHTML = "";
+          return;
+        }
+        const badgeStyles = {
+          pending: "bg-surface-container text-on-surface-variant",
+          running: "bg-secondary-fixed text-secondary",
+          success: "bg-primary-fixed text-on-primary-fixed-variant",
+          warn: "bg-tertiary-fixed text-on-tertiary-fixed",
+          error: "bg-error-container text-on-error-container"
+        };
+        listEl.classList.remove("hidden");
+        listEl.innerHTML = items.map((item) => `
+          <div class="flex items-center justify-between gap-2 text-body-sm py-1">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-medium text-on-surface dark:text-inverse-on-surface truncate">${escapeHtml(item.name)}</span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded bg-surface-container dark:bg-slate-700 text-on-surface-variant dark:text-slate-300 shrink-0">${escapeHtml(item.extLabel)}</span>
+              </div>
+              <div class="text-xs text-on-surface-variant dark:text-slate-400 truncate">${escapeHtml(item.message)}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full font-label-sm text-label-sm shrink-0 ${badgeStyles[item.kind] || badgeStyles.pending}">${escapeHtml(item.badge)}</span>
+          </div>
+        `).join("");
+      }
+
+      function showUploadProgress(filename, sizeBytes, pct, badgeText, badgeKind, detailText, showActions = false, targetDocName = null) {
         const card = document.getElementById("upload-status-card");
         const fnEl = document.getElementById("upload-pipeline-filename");
         const metaEl = document.getElementById("upload-pipeline-meta");
@@ -892,9 +961,12 @@
 
         actionsEl.classList.toggle("hidden", !showActions);
         if (showActions) {
-          document.getElementById("upload-inspect-btn").onclick = () => openReportDetails(filename);
+          const inspectTarget = targetDocName || filename;
+          const inspectBtn = document.getElementById("upload-inspect-btn");
+          inspectBtn.classList.toggle("hidden", !targetDocName);
+          inspectBtn.onclick = () => openReportDetails(inspectTarget);
           document.getElementById("upload-ask-btn").onclick = async () => {
-            await window.selectDocumentScope(filename);
+            await window.selectDocumentScope(targetDocName || "");
             window.setView("chat");
             renderChatThread();
             els.chatInput.focus();
@@ -902,52 +974,172 @@
         }
       }
 
-      async function uploadFile(file) {
-        if (!file) return;
+      async function uploadSingleFile(file, replace) {
+        const ext = getFileExt(file.name);
+        if (!ALLOWED_EXTENSIONS.has(ext)) {
+          return {
+            status: "invalid_file",
+            document_name: file.name,
+            message: `Unsupported file format '${ext || "unknown"}'. Supported: ${Array.from(ALLOWED_EXTENSIONS).join(", ")}.`
+          };
+        }
+        if (file.size === 0) {
+          return {
+            status: "invalid_file",
+            document_name: file.name,
+            message: "Uploaded file is empty."
+          };
+        }
+        if (file.size > MAX_UPLOAD_BYTES) {
+          return {
+            status: "invalid_file",
+            document_name: file.name,
+            message: "Uploaded file exceeds the 25 MB size limit."
+          };
+        }
+
+        const formData = new FormData();
+        formData.append("file", file, file.name);
+        formData.append("replace", String(replace));
+        const res = await fetch(
+          `/api/documents/upload?filename=${encodeURIComponent(file.name)}&replace=${replace}`,
+          { method: "POST", body: formData }
+        );
+        return await res.json();
+      }
+
+      async function uploadFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
         const replace = !!els.replaceCheckbox.checked;
         window.openUploadView();
 
-        if (state.pipelineTimer) clearInterval(state.pipelineTimer);
-        let pct = 20;
-        const stages = ["Extracting document text...", "Classifying & chunking report...", "Creating vector embeddings..."];
-        let stageIdx = 0;
-        showUploadProgress(file.name, file.size, pct, "Uploading", "running", stages[0], false);
-        state.pipelineTimer = setInterval(() => {
-          pct = Math.min(88, pct + 18);
-          stageIdx = Math.min(stages.length - 1, stageIdx + 1);
-          showUploadProgress(file.name, file.size, pct, "Processing", "running", stages[stageIdx], false);
-        }, 650);
-
-        try {
-          const formData = new FormData();
-          formData.append("file", file, file.name);
-          formData.append("replace", String(replace));
-          const res = await fetch(
-            `/api/documents/upload?filename=${encodeURIComponent(file.name)}&replace=${replace}`,
-            { method: "POST", body: formData }
-          );
-          const data = await res.json();
+        if (state.pipelineTimer) {
           clearInterval(state.pipelineTimer);
           state.pipelineTimer = null;
+        }
 
-          const finalName = (data.record && data.record.document_name) || file.name;
-          if (data.status === "success") {
-            showUploadProgress(finalName, file.size, 100, "Ready", "success", data.message || "Indexed and ready for Q&A.", true);
-            await loadDocuments(false);
-            await window.selectDocumentScope(finalName);
-          } else if (data.status === "duplicate") {
-            showUploadProgress(finalName, file.size, 100, "Duplicate", "warn", data.message || "Filename already exists.", false);
-            await loadDocuments(false);
-          } else {
-            showUploadProgress(finalName, file.size, 100, "Failed", "error", data.message || "Extraction failed.", false);
-            await loadDocuments(false);
-          }
-        } catch {
-          if (state.pipelineTimer) {
+        const batchItems = files.map((f) => ({
+          name: f.name,
+          extLabel: (getFileExt(f.name).replace(".", "") || "FILE").toUpperCase(),
+          badge: "Queued",
+          kind: "pending",
+          message: `${(f.size / 1024).toFixed(1)} KB · Waiting...`
+        }));
+        renderUploadBatchList(batchItems);
+
+        let successCount = 0;
+        let lastSuccessName = null;
+        const stages = [
+          "Validating & detecting format...",
+          "Extracting text / structured data...",
+          "Classifying & chunking report...",
+          "Generating embeddings & indexing..."
+        ];
+
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          batchItems[i].badge = "Processing";
+          batchItems[i].kind = "running";
+          batchItems[i].message = stages[0];
+          renderUploadBatchList(batchItems);
+
+          let stageIdx = 0;
+          const basePct = Math.round((i / files.length) * 100);
+          const spanPct = Math.max(12, Math.round(100 / files.length));
+          let pct = Math.min(92, basePct + Math.round(spanPct * 0.2));
+
+          const headerTitle = files.length === 1
+            ? file.name
+            : `Processing ${i + 1} of ${files.length}: ${file.name}`;
+          showUploadProgress(headerTitle, file.size, pct, "Processing", "running", stages[0], false);
+
+          state.pipelineTimer = setInterval(() => {
+            pct = Math.min(basePct + spanPct - 5, pct + Math.max(4, Math.round(spanPct * 0.25)));
+            stageIdx = Math.min(stages.length - 1, stageIdx + 1);
+            batchItems[i].message = stages[stageIdx];
+            renderUploadBatchList(batchItems);
+            showUploadProgress(headerTitle, file.size, pct, "Processing", "running", stages[stageIdx], false);
+          }, 600);
+
+          try {
+            const data = await uploadSingleFile(file, replace);
             clearInterval(state.pipelineTimer);
             state.pipelineTimer = null;
+
+            const finalName = (data.record && data.record.document_name) || file.name;
+            const fmtLabel = (data.record && data.record.file_type_label) || batchItems[i].extLabel;
+            batchItems[i].extLabel = fmtLabel;
+
+            if (data.status === "success") {
+              successCount += 1;
+              lastSuccessName = finalName;
+              batchItems[i].badge = "Ready";
+              batchItems[i].kind = "success";
+              batchItems[i].message = data.message || "Indexed and ready.";
+            } else if (data.status === "duplicate") {
+              batchItems[i].badge = "Duplicate";
+              batchItems[i].kind = "warn";
+              batchItems[i].message = data.message || "Filename already exists.";
+            } else {
+              batchItems[i].badge = "Failed";
+              batchItems[i].kind = "error";
+              batchItems[i].message = data.message || "Extraction failed.";
+            }
+          } catch {
+            if (state.pipelineTimer) {
+              clearInterval(state.pipelineTimer);
+              state.pipelineTimer = null;
+            }
+            batchItems[i].badge = "Error";
+            batchItems[i].kind = "error";
+            batchItems[i].message = "Upload request failed.";
           }
-          showUploadProgress(file.name, file.size, 100, "Error", "error", "Upload request failed.", false);
+
+          renderUploadBatchList(batchItems);
+        }
+
+        await loadDocuments(false);
+
+        if (files.length === 1) {
+          const item = batchItems[0];
+          const ok = item.kind === "success";
+          showUploadProgress(
+            lastSuccessName || files[0].name,
+            files[0].size,
+            100,
+            item.badge,
+            item.kind,
+            `${item.extLabel} · ${item.message}`,
+            ok,
+            lastSuccessName
+          );
+          if (ok && lastSuccessName) {
+            await window.selectDocumentScope(lastSuccessName);
+          }
+        } else {
+          const failedCount = batchItems.filter((b) => b.kind === "error").length;
+          const dupCount = batchItems.filter((b) => b.kind === "warn").length;
+          const summaryKind = successCount > 0 ? (failedCount > 0 ? "warn" : "success") : "error";
+          const summaryBadge = successCount === files.length ? "All Ready" : `${successCount}/${files.length} Ready`;
+          const summaryParts = [`${successCount} indexed`];
+          if (dupCount) summaryParts.push(`${dupCount} duplicate`);
+          if (failedCount) summaryParts.push(`${failedCount} failed`);
+          showUploadProgress(
+            `Uploaded ${files.length} files`,
+            files.reduce((acc, f) => acc + (f.size || 0), 0),
+            100,
+            summaryBadge,
+            summaryKind,
+            summaryParts.join(" · "),
+            successCount > 0,
+            successCount === 1 ? lastSuccessName : null
+          );
+          if (successCount === 1 && lastSuccessName) {
+            await window.selectDocumentScope(lastSuccessName);
+          } else if (successCount > 1) {
+            await window.selectDocumentScope("");
+          }
         }
       }
 
@@ -1067,6 +1259,7 @@
 
         const formatInline = (raw) => {
           let s = escapeHtml(raw);
+          s = s.replace(/`([^`\n]+)`/g, '<code class="px-1 py-0.5 rounded bg-surface-container-low dark:bg-slate-800 font-mono text-xs">$1</code>');
           s = s.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-on-surface dark:text-inverse-on-surface">$1</strong>');
           s = s.replace(/\*([^*\n]+)\*/g, '<em class="italic">$1</em>');
           s = s.replace(/\[Source\s+(\d+)\]/gi, (_, numStr) => {
@@ -1134,15 +1327,19 @@
       function renderSourceCards(sources, prefix) {
         if (!sources || !sources.length) return "";
         const cards = sources.map((src) => {
-          const pdfUrl = `/api/documents/${encodeURIComponent(src.document_name)}/pdf#page=${src.page_number || 1}`;
+          const isPdf = String(src.document_name || "").toLowerCase().endsWith(".pdf");
+          const actionHtml = isPdf
+            ? `<a class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-low dark:bg-slate-700 border border-outline-variant dark:border-slate-600 text-xs font-medium text-primary dark:text-inverse-primary hover:border-primary transition-colors shrink-0" href="/api/documents/${encodeURIComponent(src.document_name)}/pdf#page=${src.page_number || 1}" target="_blank" rel="noopener">Open Page ${escapeHtml(src.page_number || 1)}</a>`
+            : `<a class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-low dark:bg-slate-700 border border-outline-variant dark:border-slate-600 text-xs font-medium text-primary dark:text-inverse-primary hover:border-primary transition-colors shrink-0" href="/api/documents/${encodeURIComponent(src.document_name)}/file" target="_blank" rel="noopener">Open File</a>`;
+          const formatBadge = src.file_type ? ` &bull; ${escapeHtml(String(src.file_type).toUpperCase())}` : "";
           return `
             <div id="${prefix}-src-${src.source_number}" class="bg-surface-container-lowest dark:bg-slate-800 border border-outline-variant dark:border-slate-700 rounded-xl p-3 text-body-sm transition-all space-y-1.5 min-w-0">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-semibold text-primary dark:text-inverse-primary">[Source ${src.source_number}]</span>
-                <a class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-low dark:bg-slate-700 border border-outline-variant dark:border-slate-600 text-xs font-medium text-primary dark:text-inverse-primary hover:border-primary transition-colors shrink-0" href="${pdfUrl}" target="_blank" rel="noopener">Open Page ${escapeHtml(src.page_number || 1)}</a>
+                ${actionHtml}
               </div>
               <div class="text-xs text-on-surface-variant dark:text-slate-400 break-words">
-                <strong class="text-on-surface dark:text-inverse-on-surface">${escapeHtml(src.document_name)}</strong> &bull; ${escapeHtml(src.document_type || "Report")} &bull; Chunk ${escapeHtml(src.chunk_id)}
+                <strong class="text-on-surface dark:text-inverse-on-surface">${escapeHtml(src.document_name)}</strong> &bull; ${escapeHtml(src.document_type || "Report")}${formatBadge} &bull; Page ${escapeHtml(src.page_number || 1)} &bull; Chunk ${escapeHtml(src.chunk_id)}
               </div>
               <div class="bg-surface-container-low/60 dark:bg-slate-900/70 p-2 rounded-lg border border-outline-variant/60 dark:border-slate-700 max-h-24 overflow-y-auto whitespace-pre-wrap break-words text-xs text-on-surface dark:text-slate-200">${escapeHtml(src.text)}</div>
             </div>
@@ -1325,35 +1522,170 @@
       function extractFindings(text) {
         const items = [];
         if (!text) return items;
+
         const lines = text.split(/\r?\n/)
           .map((l) => l.replace(/^\[Page\s+\d+\]\s*/i, "").replace(/^Section:\s*/i, "").trim())
           .filter(Boolean);
-        const labRegex = /^([A-Za-z0-9 ,./()-]{2,40}):\s*([0-9]+(?:\.[0-9]+)?)\s*([A-Za-z/%^0-9]+)?(?:\s*\[?(HIGH|LOW|NORMAL|H|L)\]?)?(?:\s*\((?:Ref|Reference)\s*:\s*([^)]+)\))?/i;
-        const metaSkip = /^(report date|date|collected|reported|patient|hospital|document type|report type|ordering md|dob|page)$/i;
 
-        for (const line of lines) {
+        // Detect patient sex when explicitly printed in report header (e.g. "Age / Sex: 75.3 Y / FEMALE")
+        let patientSex = "";
+        const sexMatch = text.match(/\b(?:age\s*\/\s*sex|sex|gender)\s*[:\-]\s*(?:[^/\n]+\/\s*)?(female|male)\b/i);
+        if (sexMatch) {
+          patientSex = sexMatch[1].toUpperCase();
+        }
+
+        const metaSkip = /^(report date|date|collected|collected on|received|received on|reported|reported on|result entered on|result cert(?:i|f|fi)?ed on|entered on|certified on|patient|patient id|mrn|ip no|sample no|mobile no|phone|hospital|document type|report type|ordering md|referring doctor|consulting doctor|department|specimen|visit type|age \/ sex|dob|page|test name|result|unit|biological reference interval|reference range|reference|test|analyte|rows x columns|slice thickness(?:\s*\(mm\))?|number of frames|pixel spacing|study date|study time|accession number|id|---+)$/i;
+
+        function selectApplicableRef(refStr) {
+          const cleaned = String(refStr || "").replace(/<br\s*\/?>/gi, " ; ").replace(/\s+/g, " ").trim();
+          if (!cleaned) return "";
+          if (/\b(?:FEMALE|MALE|CHILDREN|ADULT)\s*:/i.test(cleaned)) {
+            if (patientSex) {
+              const specific = cleaned.match(new RegExp(`\\b${patientSex}\\s*:\\s*([^;]+)`, "i"));
+              if (specific) return specific[1].trim();
+            }
+            return ""; // Ambiguous multi-group interval without matching demographic
+          }
+          return cleaned;
+        }
+
+        function computeStatus(numStr, refStr, explicitFlag) {
+          const flag = (explicitFlag || "").toUpperCase().trim();
+          if (flag === "HIGH" || flag === "H") {
+            return { badgeText: "High", badgeClass: "bg-error-container text-on-error-container" };
+          }
+          if (flag === "LOW" || flag === "L") {
+            return { badgeText: "Low", badgeClass: "bg-tertiary-fixed text-on-tertiary-fixed" };
+          }
+          if (flag === "NORMAL" || flag === "N") {
+            return { badgeText: "Normal", badgeClass: "bg-primary-fixed text-on-primary-fixed-variant" };
+          }
+
+          const val = Number(numStr);
+          const ref = selectApplicableRef(refStr);
+          if (!Number.isNaN(val) && ref && ref !== "-") {
+            const rangeMatch = ref.match(/(-?\d+(?:\.\d+)?)\s*[-–to]+\s*(-?\d+(?:\.\d+)?)/i);
+            if (rangeMatch) {
+              const low = Number(rangeMatch[1]);
+              const high = Number(rangeMatch[2]);
+              if (val < low) return { badgeText: "Low", badgeClass: "bg-tertiary-fixed text-on-tertiary-fixed" };
+              if (val > high) return { badgeText: "High", badgeClass: "bg-error-container text-on-error-container" };
+              return { badgeText: "Normal", badgeClass: "bg-primary-fixed text-on-primary-fixed-variant" };
+            }
+            const ltMatch = ref.match(/^(?:<|<=)\s*(-?\d+(?:\.\d+)?)/);
+            if (ltMatch) {
+              const limit = Number(ltMatch[1]);
+              return val > limit
+                ? { badgeText: "High", badgeClass: "bg-error-container text-on-error-container" }
+                : { badgeText: "Normal", badgeClass: "bg-primary-fixed text-on-primary-fixed-variant" };
+            }
+            const gtMatch = ref.match(/^(?:>|>=)\s*(-?\d+(?:\.\d+)?)/);
+            if (gtMatch) {
+              const limit = Number(gtMatch[1]);
+              return val < limit
+                ? { badgeText: "Low", badgeClass: "bg-tertiary-fixed text-on-tertiary-fixed" }
+                : { badgeText: "Normal", badgeClass: "bg-primary-fixed text-on-primary-fixed-variant" };
+            }
+          }
+
+          return { badgeText: "Recorded", badgeClass: "bg-surface-container text-on-surface-variant" };
+        }
+
+        const seenTitles = new Set();
+        function pushItem(title, value, unit, refStr, explicitFlag) {
+          const cleanTitle = String(title || "").trim();
+          if (!cleanTitle || metaSkip.test(cleanTitle) || seenTitles.has(cleanTitle.toLowerCase())) return;
+          seenTitles.add(cleanTitle.toLowerCase());
+          const st = computeStatus(value, refStr, explicitFlag);
+          const cleanRef = String(refStr || "").replace(/<br\s*\/?>/gi, " · ").replace(/\s+/g, " ").trim();
+          items.push({
+            title: cleanTitle,
+            subtitle: cleanRef && cleanRef !== "-" ? `Ref: ${cleanRef}` : "Lab Value",
+            value: `${value}${unit ? " " + unit.trim() : ""}`,
+            badgeText: st.badgeText,
+            badgeClass: st.badgeClass
+          });
+        }
+
+        const labRegex = /^([A-Za-z0-9 ,./()-]{2,60}):\s*([0-9]+(?:\.[0-9]+)?)(?=\s|$)(?:\s+([A-Za-z%µμ][A-Za-z/%^0-9µμ]*))?(?:\s*\[?(HIGH|LOW|NORMAL|H|L|N)\]?)?(?:\s*\((?:Ref|Reference)\s*:\s*([^)]+)\))?/i;
+        const obxRegex = /^OBX-\d+:\s*(.+?)\s*=\s*(-?\d+(?:\.\d+)?)\s*([^|]+?)?(?:\s*\|\s*(.*))?$/i;
+        const numOnlyRegex = /^(-?\d+(?:\.\d+)?)$/;
+        const unitRegex = /^(?:[A-Za-z%µμ][A-Za-z0-9/^%.*µμ\s-]{0,20}|10\^\d+\/[A-Za-z]+)$/;
+        const refLineRegex = /^(?:-|(?:\d+(?:\.\d+)?\s*[-–]\s*\d+(?:\.\d+)?)|(?:[<>]=?\s*\d+(?:\.\d+)?))$/;
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+
+          // 1. HL7 OBX formatted rows
+          const obxMatch = line.match(obxRegex);
+          if (obxMatch) {
+            const extra = obxMatch[4] || "";
+            const refM = extra.match(/Ref:\s*([^|]+)/i);
+            const flagM = extra.match(/Flag:\s*([^|]+)/i);
+            pushItem(obxMatch[1], obxMatch[2], obxMatch[3] || "", refM ? refM[1] : "", flagM ? flagM[1] : "");
+            continue;
+          }
+
+          // 2. Pipe-delimited table rows (3-col: Name | Value Unit | Ref, or 4-col: Name | Value | Unit | Ref)
+          if (line.includes("|")) {
+            const parts = line.split("|").map((p) => p.trim()).filter(Boolean);
+            if (parts.length >= 2 && !metaSkip.test(parts[0]) && !/^-+$/.test(parts[0])) {
+              const valM = parts[1].match(/^(-?\d+(?:\.\d+)?)\s*(.*)$/);
+              if (valM) {
+                const flagRegex = /^(HIGH|LOW|NORMAL|H|L|N)$/i;
+                const col2IsFlag = parts[2] && flagRegex.test(parts[2]);
+                const col2LooksLikeRange = parts[2] && /(\d+(?:\.\d+)?\s*[-–]\s*\d+(?:\.\d+)?|^[<>]=?\s*\d+|^(?:FEMALE|MALE|CHILDREN)\s*:)/i.test(parts[2]);
+                let unitPart = valM[2] || "";
+                let refPart = "";
+                let flagPart = "";
+
+                if (!unitPart && parts.length >= 4 && parts[2] && !col2IsFlag && !col2LooksLikeRange) {
+                  // 4-column table: Name | Result | Unit | Reference Interval [| Flag]
+                  unitPart = parts[2];
+                  refPart = parts[3] && !flagRegex.test(parts[3]) ? parts[3] : "";
+                  flagPart = parts.find((p, idx) => idx >= 3 && flagRegex.test(p)) || "";
+                } else {
+                  // 3-column table: Name | Result [Unit] | Reference Interval [| Flag]
+                  refPart = parts[2] && !col2IsFlag ? parts[2] : "";
+                  flagPart = parts.find((p, idx) => idx >= 2 && flagRegex.test(p)) || "";
+                }
+                pushItem(parts[0], valM[1], unitPart, refPart, flagPart);
+                continue;
+              }
+            }
+          }
+
+          // 3. Single-line colon format ("Hemoglobin: 11.7 gm/dl (Ref: 12.0-15.0)")
           const m = line.match(labRegex);
           if (m && !metaSkip.test(m[1].trim()) && (m[3] || m[4] || m[5])) {
-            const flag = (m[4] || "").toUpperCase();
-            let badgeText = "Normal";
-            let badgeClass = "bg-primary-fixed text-on-primary-fixed-variant";
-            if (flag === "HIGH" || flag === "H") {
-              badgeText = "High";
-              badgeClass = "bg-error-container text-on-error-container";
-            } else if (flag === "LOW" || flag === "L") {
-              badgeText = "Low";
-              badgeClass = "bg-tertiary-fixed text-on-tertiary-fixed";
-            }
-            items.push({
-              title: m[1].trim(),
-              subtitle: m[5] ? `Ref: ${m[5].trim()}` : "Lab Value",
-              value: `${m[2]}${m[3] ? " " + m[3].trim() : ""}`,
-              badgeText,
-              badgeClass
-            });
+            pushItem(m[1], m[2], m[3] || "", m[5] || "", m[4] || "");
+            continue;
+          }
+
+          // 4. Multi-line OCR / PDF table block: Name \n Value \n Unit \n Reference Interval
+          if (
+            i + 3 < lines.length &&
+            !metaSkip.test(line) &&
+            !/^\d+$/.test(line) &&
+            line.length <= 90 &&
+            numOnlyRegex.test(lines[i + 1]) &&
+            unitRegex.test(lines[i + 2]) &&
+            refLineRegex.test(lines[i + 3])
+          ) {
+            pushItem(line, lines[i + 1], lines[i + 2], lines[i + 3], "");
+            i += 3;
+            continue;
           }
         }
         return items;
+      }
+
+      function supportsVisualPreview(rec) {
+        const ft = ((rec && rec.file_type) || "").toLowerCase();
+        if (ft === "pdf" || ft === "image" || ft === "tiff") return true;
+        if (ft === "dicom" && rec && rec.has_pixel_data) return true;
+        const name = ((rec && rec.document_name) || "").toLowerCase();
+        return name.endsWith(".pdf") || /\.(jpg|jpeg|png|tiff|tif)$/.test(name);
       }
 
       window.setPreviewMode = function (mode) {
@@ -1362,17 +1694,29 @@
         const pdfBtn = document.getElementById("preview-pdf-btn");
         const sheetBody = document.getElementById("details-sheet-body");
         const iframeWrap = document.getElementById("details-pdf-iframe-wrap");
+        const rec = state.details.record || {};
+        const docName = state.details.docName || "";
+        const isPdf = String(docName).toLowerCase().endsWith(".pdf");
 
-        if (mode === "pdf") {
+        pdfBtn.classList.toggle("hidden", !supportsVisualPreview(rec));
+        pdfBtn.textContent = isPdf ? "Raw PDF" : "Image Preview";
+
+        if (mode === "pdf" && supportsVisualPreview(rec)) {
           pdfBtn.className = "px-2.5 py-1 rounded-md font-label-md text-label-md bg-primary-container text-on-primary";
           sheetBtn.className = "px-2.5 py-1 rounded-md font-label-md text-label-md text-on-surface-variant dark:text-slate-300";
           sheetBody.classList.add("hidden");
           iframeWrap.classList.remove("hidden");
-          const url = `/api/documents/${encodeURIComponent(state.details.docName || "")}/pdf#page=${state.details.currentPage}`;
-          iframeWrap.innerHTML = `<iframe title="PDF Preview" src="${url}" class="w-full h-[540px] bg-white"></iframe>`;
+          if (isPdf) {
+            const url = `/api/documents/${encodeURIComponent(docName)}/pdf#page=${state.details.currentPage}`;
+            iframeWrap.innerHTML = `<iframe title="PDF Preview" src="${url}" class="w-full h-[540px] bg-white"></iframe>`;
+          } else {
+            const url = `/api/documents/${encodeURIComponent(docName)}/preview?page=${state.details.currentPage}`;
+            iframeWrap.innerHTML = `<div class="p-4 bg-slate-950/90 flex items-center justify-center max-h-[540px] overflow-auto"><img alt="${escapeHtml(docName)} preview" src="${url}" class="max-w-full max-h-[500px] object-contain rounded" /></div>`;
+          }
         } else {
+          state.details.previewMode = "sheet";
           sheetBtn.className = "px-2.5 py-1 rounded-md font-label-md text-label-md bg-primary-container text-on-primary";
-          pdfBtn.className = "px-2.5 py-1 rounded-md font-label-md text-label-md text-on-surface-variant dark:text-slate-300";
+          pdfBtn.className = `${supportsVisualPreview(rec) ? "" : "hidden "}px-2.5 py-1 rounded-md font-label-md text-label-md text-on-surface-variant dark:text-slate-300`;
           iframeWrap.innerHTML = "";
           iframeWrap.classList.add("hidden");
           sheetBody.classList.remove("hidden");
@@ -1397,7 +1741,11 @@
         const pageObj = pages.find((p) => Number(p.page_number) === state.details.currentPage) || pages[state.details.currentPage - 1];
         const sheet = document.getElementById("details-sheet-body");
         if (!pageObj || !pageObj.text) {
-          sheet.innerHTML = `<div class="text-center py-8 text-on-surface-variant dark:text-slate-400">No text extracted for this page. Switch to <strong>Raw PDF</strong> above to view the original document.</div>`;
+          const isPdf = String(state.details.docName || "").toLowerCase().endsWith(".pdf");
+          const hint = isPdf
+            ? "Switch to <strong>Raw PDF</strong> above to view the original document."
+            : "Use <strong>Image Preview</strong> or <strong>Download File</strong> to inspect the original file.";
+          sheet.innerHTML = `<div class="text-center py-8 text-on-surface-variant dark:text-slate-400">No text extracted for this page. ${hint}</div>`;
           return;
         }
         sheet.innerHTML = pageObj.text
@@ -1476,10 +1824,16 @@
         document.getElementById("details-doc-name").textContent = docName;
         document.getElementById("details-type-badge").textContent = rec.document_type || "Medical Report";
         document.getElementById("details-status-badge").textContent = rec.status === "ready" ? "Ready" : (rec.status || "Ready");
-        document.getElementById("details-meta-sub").textContent = `${rec.total_pages || 1} pages · ${rec.chunk_count || 0} indexed chunks${rec.updated_at ? " · Updated " + formatDate(rec.updated_at) : ""}`;
+        const fmtLabel = getFormatShortLabel(rec);
+        document.getElementById("details-meta-sub").textContent = `${fmtLabel} · ${rec.total_pages || 1} page(s) · ${rec.chunk_count || 0} indexed chunks${rec.updated_at ? " · Updated " + formatDate(rec.updated_at) : ""}`;
 
-        const pdfUrl = `/api/documents/${encodeURIComponent(docName)}/pdf`;
-        document.getElementById("details-download-link").href = pdfUrl;
+        const isPdf = String(docName).toLowerCase().endsWith(".pdf");
+        const fileUrl = isPdf
+          ? `/api/documents/${encodeURIComponent(docName)}/pdf`
+          : `/api/documents/${encodeURIComponent(docName)}/file`;
+        document.getElementById("details-download-link").href = fileUrl;
+        const dlLabel = document.getElementById("details-download-label");
+        if (dlLabel) dlLabel.textContent = isPdf ? "Open PDF" : "Download File";
         document.getElementById("details-reingest-btn").onclick = () => reingestReport(docName);
         document.getElementById("details-ask-btn").onclick = async () => {
           await window.selectDocumentScope(docName);
@@ -1542,7 +1896,7 @@
 
         els.fileInput.addEventListener("change", (e) => {
           const files = Array.from(e.target.files || []);
-          if (files.length) uploadFile(files[0]);
+          if (files.length) uploadFiles(files);
           els.fileInput.value = "";
         });
 
@@ -1557,7 +1911,7 @@
           e.preventDefault();
           els.dropZone.classList.remove("border-primary-container", "bg-surface-container-low");
           const files = Array.from(e.dataTransfer.files || []);
-          if (files.length) uploadFile(files[0]);
+          if (files.length) uploadFiles(files);
         });
 
         els.newChatBtn.addEventListener("click", startNewChat);

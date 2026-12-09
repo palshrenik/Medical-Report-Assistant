@@ -17,6 +17,7 @@ import tests.test_document_filter as test_doc_filter
 import tests.test_end_to_end_web as test_e2e_web
 import tests.test_irrelevant_queries as test_irrelevant
 import tests.test_llm_fallback as test_llm_fallback
+import tests.test_multiformat_pipeline as test_multiformat
 import tests.test_ocr_error_handling as test_ocr
 import tests.test_rag_active_document as test_rag_active
 import tests.test_rag_pipeline as test_rag
@@ -28,9 +29,17 @@ import tests.test_retrieval_regression as test_regression
 import tests.test_retrieval_variations as test_variations
 import tests.test_section_retrieval as test_section
 import tests.test_text_cleaner as test_text_cleaner
+from src.retrieval.document_context import get_available_documents
 from tests.evaluation.evaluation_dataset import EVALUATION_DATASET
 from tests.evaluation.retrieval_metrics import calculate_average_metrics
 from tests.evaluation.run_retrieval_evaluation import run_single_evaluation
+
+LEGACY_SAMPLE_DOCS = {
+    "sample_mri_report.pdf",
+    "sample_multipage_report.pdf",
+    "sample_scanned_report.pdf",
+    "sample_prescription.pdf",
+}
 
 
 def run_unittest_module(module):
@@ -89,37 +98,54 @@ def run_retrieval_eval_strict():
     )
 
 
+def run_uploaded_lab_retrieval():
+    test_regression.test_laboratory_and_uploaded_document_queries()
+    test_regression.test_missing_information_queries()
+
+
 def main():
+    available_docs = set(get_available_documents())
+    has_legacy_corpus = LEGACY_SAMPLE_DOCS.issubset(available_docs)
+
     suites = [
         ("Document Classifier", lambda: run_unittest_module(test_classifier)),
         ("Text Cleaner", lambda: run_unittest_module(test_text_cleaner)),
         ("Chunk Validator", test_chunk_validator.main),
         ("LLM Groq Fallback", lambda: run_unittest_module(test_llm_fallback)),
         ("RAG Pipeline (22 checks)", run_rag_pipeline_strict),
-        ("Document Context", test_doc_context.test_document_context),
-        ("Document Filter", test_doc_filter.test_document_filter),
-        ("Active Document Retrieval", test_active_retrieval.test_active_document_retrieval),
-        ("RAG Active Document", test_rag_active.test_rag_active_document),
         ("OCR Gemini Vision Online", test_ocr.test_gemini_vision_ocr_online_success),
         ("OCR Offline Tesseract Fallback", test_ocr.test_gemini_vision_offline_falls_back_to_tesseract),
         ("OCR Empty Text Handling", test_ocr.test_ocr_returns_empty_text),
         ("OCR Error Handling", test_ocr.test_tesseract_error),
         ("Report Relevance", lambda: assert_report_relevance()),
-        ("Retrieval Type & Baseline", test_retrieval.run_retrieval_tests),
-        ("Borderline Queries", test_borderline.test_borderline_queries),
         ("Irrelevant Queries", test_irrelevant.test_irrelevant_queries),
-        ("Retrieval Regression", test_regression.run_all_tests),
-        ("Conversation Robustness", test_conversation.run_all_tests),
+        ("Uploaded Lab & Missing-Info Retrieval", run_uploaded_lab_retrieval),
         ("Document Management", test_cmp_docs.run_all_tests),
+        ("Multi-Format Pipeline", lambda: run_unittest_module(test_multiformat)),
         ("End-to-End Web Workflow", test_e2e_web.test_end_to_end_web_workflow),
-        ("Retrieval Quality", test_quality.run_retrieval_quality_tests),
-        ("Retrieval Variations", test_variations.run_tests),
-        ("Section Retrieval", test_section.run_tests),
-        ("Retrieval Evaluation (10 queries)", run_retrieval_eval_strict),
     ]
+
+    legacy_corpus_suites = [
+        ("Document Context (legacy sample PDFs)", test_doc_context.test_document_context),
+        ("Document Filter (legacy sample PDFs)", test_doc_filter.test_document_filter),
+        ("Active Document Retrieval (legacy sample PDFs)", test_active_retrieval.test_active_document_retrieval),
+        ("RAG Active Document (legacy sample PDFs)", test_rag_active.test_rag_active_document),
+        ("Retrieval Type & Baseline (legacy sample PDFs)", test_retrieval.run_retrieval_tests),
+        ("Borderline Queries (legacy sample PDFs)", test_borderline.test_borderline_queries),
+        ("Retrieval Regression (legacy sample PDFs)", test_regression.run_all_tests),
+        ("Conversation Robustness (legacy sample PDFs)", test_conversation.run_all_tests),
+        ("Retrieval Quality (legacy sample PDFs)", test_quality.run_retrieval_quality_tests),
+        ("Retrieval Variations (legacy sample PDFs)", test_variations.run_tests),
+        ("Section Retrieval (legacy sample PDFs)", test_section.run_tests),
+        ("Retrieval Evaluation (10 queries, legacy sample PDFs)", run_retrieval_eval_strict),
+    ]
+
+    if has_legacy_corpus:
+        suites.extend(legacy_corpus_suites)
 
     passed = 0
     failed = []
+    skipped = 0 if has_legacy_corpus else len(legacy_corpus_suites)
 
     print("=" * 75)
     print("MEDICAL REPORT ASSISTANT — COMPLETE AUTOMATED SUITE")
@@ -134,8 +160,17 @@ def main():
             failed.append((name, str(error)))
             print(f"FAIL [{name}]: {error}")
 
+    if skipped:
+        print(
+            f"\n>>> Skipped {skipped} legacy-corpus suites "
+            "(optional sample PDFs not indexed in Qdrant)."
+        )
+
     print("\n" + "=" * 75)
-    print(f"FINAL SUITE SUMMARY: {passed}/{len(suites)} suites passed")
+    print(
+        f"FINAL SUITE SUMMARY: {passed}/{len(suites)} active suites passed"
+        + (f" ({skipped} optional legacy suites skipped)" if skipped else "")
+    )
     print("=" * 75)
 
     if failed:

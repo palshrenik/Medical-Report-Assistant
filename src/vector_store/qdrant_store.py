@@ -117,17 +117,25 @@ def upsert_chunks(chunks):
     for chunk in chunks:
         doc_name = chunk["document_name"]
         chunk_id = chunk["chunk_id"]
+        payload = {
+            "text": chunk["text"],
+            "document_name": doc_name,
+            "document_type": chunk["document_type"],
+            "page_number": chunk["page_number"],
+            "chunk_id": chunk_id,
+        }
+        if chunk.get("file_type"):
+            payload["file_type"] = chunk["file_type"]
+        if chunk.get("file_extension"):
+            payload["file_extension"] = chunk["file_extension"]
+        if chunk.get("document_id"):
+            payload["document_id"] = chunk["document_id"]
+
         points.append(
             models.PointStruct(
                 id=make_point_id(doc_name, chunk_id),
                 vector=chunk["embedding"],
-                payload={
-                    "text": chunk["text"],
-                    "document_name": doc_name,
-                    "document_type": chunk["document_type"],
-                    "page_number": chunk["page_number"],
-                    "chunk_id": chunk_id,
-                },
+                payload=payload,
             )
         )
 
@@ -193,6 +201,9 @@ def get_all_metadatas():
             metadatas.append({
                 "document_name": payload.get("document_name"),
                 "document_type": payload.get("document_type"),
+                "file_type": payload.get("file_type"),
+                "file_extension": payload.get("file_extension"),
+                "document_id": payload.get("document_id"),
                 "page_number": payload.get("page_number"),
                 "chunk_id": payload.get("chunk_id"),
             })
@@ -236,6 +247,9 @@ def query_chunks(
         metadata = {
             "document_name": payload.get("document_name"),
             "document_type": payload.get("document_type"),
+            "file_type": payload.get("file_type"),
+            "file_extension": payload.get("file_extension"),
+            "document_id": payload.get("document_id"),
             "page_number": payload.get("page_number"),
             "chunk_id": payload.get("chunk_id"),
         }

@@ -459,6 +459,9 @@ def build_sources(retrieved_chunks):
                 "document_type",
                 "Unknown document type"
             ),
+            "file_type": metadata.get("file_type"),
+            "file_extension": metadata.get("file_extension"),
+            "document_id": metadata.get("document_id"),
             "page_number": metadata.get(
                 "page_number",
                 "Unknown"
